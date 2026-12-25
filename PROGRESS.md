@@ -14,9 +14,22 @@
 
 ## 📍 CURRENT STATUS / MEVCUT DURUM
 
-**EN:** Prototype (React chat artifact) complete. Native React Native build scaffolded in Claude Code and **running successfully on a real phone via Expo Go** (July 2026). On-device storage chosen **and built** — real email signup/login and data that persists across app restarts. Now: small fixes (resort-name fix done) + GitHub setup, then crash logging, then (after a resort is chosen) the routing engine.
+**EN:** Prototype (React chat artifact) complete. Native React Native build scaffolded in Claude Code and **running successfully on a real phone via Expo Go** (July 2026). On-device storage chosen **and built** — real email signup/login and data that persists across app restarts. GitHub setup and the first round of fixes are done. Development moved from Windows to a Mac (December 2026). Map and Routes tabs are still placeholders. Next: choose the test resort, then follow the build order under KEY DECISIONS.
 
-**TR:** Prototip (React sohbet artifact'i) tamamlandı. Native React Native yapımı Claude Code'da kuruldu ve **Expo Go ile gerçek telefonda başarıyla çalışıyor** (Temmuz 2026). Cihazda saklama seçildi **ve yapıldı** — gerçek e-posta kayıt/giriş ve uygulama yeniden başlatıldığında kalıcı veri. Şimdi: küçük düzeltmeler (resort-adı düzeltmesi bitti) + GitHub kurulumu, sonra çökme loglaması, sonra (resort seçilince) rotalama motoru.
+**TR:** Prototip (React sohbet artifact'i) tamamlandı. Native React Native yapımı Claude Code'da kuruldu ve **Expo Go ile gerçek telefonda başarıyla çalışıyor** (Temmuz 2026). Cihazda saklama seçildi **ve yapıldı** — gerçek e-posta kayıt/giriş ve uygulama yeniden başlatıldığında kalıcı veri. GitHub kurulumu ve ilk düzeltmeler bitti. Geliştirme Windows'tan Mac'e taşındı (Aralık 2026). Harita ve Rotalar sekmeleri hâlâ yer tutucu. Sırada: test resort'unu seçmek, sonra ÖNEMLİ KARARLAR altındaki yapım sırasını izlemek.
+
+---
+
+## 🧭 KEY DECISIONS / ÖNEMLİ KARARLAR
+
+Full reasoning is in the `SKINAV_NOTES` files. / Tüm gerekçeler `SKINAV_NOTES` dosyalarında.
+
+- **EN:** **Build order before the field test:** (1) resort + OSM data → (2) MapLibre map → (3) **routing engine** → (4) GPS → (5) Supabase backend + community features → (6) Sentry → (7) field test. **TR:** **Saha testinden önce yapım sırası:** (1) resort + OSM verisi → (2) MapLibre harita → (3) **rotalama motoru** → (4) GPS → (5) Supabase backend + topluluk özellikleri → (6) Sentry → (7) saha testi.
+- **EN:** **The backend is built before the field test** (July 2026; changes the earlier "cloud later" timing). Shared reports, live alerts, friends on the map and shared ratings cannot work without a server. Map, routes, own profile and own stats stay on-device. **TR:** **Backend saha testinden önce kurulacak** (Temmuz 2026; önceki "sonra bulutta" zamanlamasını değiştirir). Paylaşılan raporlar, canlı uyarılar, haritada arkadaşlar ve paylaşılan puanlar sunucu olmadan çalışamaz. Harita, rotalar, kendi profilin ve istatistiklerin cihazda kalır.
+- **EN:** **Routing engine first, backend second.** If only one is finished before the trip, it must be routing. Do not rush it; it needs resort data and the strongest model available. **TR:** **Önce rotalama motoru, sonra backend.** Geziden önce yalnızca biri bitecekse, o rotalama olmalı. Aceleye getirme; resort verisi ve mevcut en güçlü model gerekir.
+- **EN:** **Resort candidates:** Espace Killy (Tignes + Val d'Isère) and Les 3 Vallées. Start with **one**: whichever the next trip visits, after checking its OSM coverage. **TR:** **Resort adayları:** Espace Killy (Tignes + Val d'Isère) ve Les 3 Vallées. **Biriyle** başla: OSM kapsamı kontrol edildikten sonra, bir sonraki gezinin gittiği.
+- **EN:** **Resort data is pulled automatically** (OSM), never entered by hand. **TR:** **Resort verisi otomatik çekilir** (OSM), asla elle girilmez.
+- **EN:** **First users: founder + friends (B2C start).** All skill levels. Monetization is deferred until the first real test. **TR:** **İlk kullanıcılar: kurucu + arkadaşlar (B2C başlangıç).** Her seviye. Para kazanma ilk gerçek teste kadar ertelendi.
 
 ---
 
@@ -38,7 +51,7 @@
 
 - [~] **EN:** Small fixes (in progress — see FIXES section below). **TR:** Küçük düzeltmeler (devam ediyor — aşağıdaki DÜZELTMELER bölümüne bakın).
 - [x] **EN:** Connect project to GitHub — public repo at https://github.com/lerilevi/skinav (secrets kept out via `.gitignore` + `.env.example`). **TR:** Projeyi GitHub'a bağla — genel repo: https://github.com/lerilevi/skinav (gizli bilgiler `.gitignore` + `.env.example` ile dışarıda tutuldu).
-- [ ] **EN:** Add Sentry crash/error logging (before field test). Instruction: "Add Sentry for crash and error logging, set it up to work with Expo." **TR:** Sentry çökme/hata loglaması ekle (saha testinden önce). Talimat: "Çökme ve hata loglaması için Sentry ekle, Expo ile çalışacak şekilde kur."
+- [ ] **EN:** Add Sentry crash/error logging (step 6 of the build order, before field test). Instruction: "Add Sentry for crash and error logging, set it up to work with Expo." **TR:** Sentry çökme/hata loglaması ekle (yapım sırasında 6. adım, saha testinden önce). Talimat: "Çökme ve hata loglaması için Sentry ekle, Expo ile çalışacak şekilde kur."
 
 ### FIXES / DÜZELTMELER
 - [x] **EN:** Resort name flows through to Map / Routes / Alerts headers (was hardcoded "Zermatt"). **TR:** Resort adı Harita / Rotalar / Uyarılar başlıklarına işliyor (sabit "Zermatt" idi).
@@ -54,21 +67,23 @@
 
 Hold until the next ski trip picks the resort (and its OSM coverage is checked). / Bir sonraki kayak gezisi resort'u belirleyene (ve OSM kapsamı kontrol edilene) kadar beklet.
 
-- [ ] **EN:** Choose test resort (decided by next actual trip; check OSM coverage in Overpass Turbo first). **TR:** Test resort'unu seç (bir sonraki gezi belirler; önce Overpass Turbo'da OSM kapsamını kontrol et).
+- [ ] **EN:** Choose test resort: Espace Killy or Les 3 Vallées (decided by next actual trip; check OSM coverage in Overpass Turbo first). **TR:** Test resort'unu seç: Espace Killy veya Les 3 Vallées (bir sonraki gezi belirler; önce Overpass Turbo'da OSM kapsamını kontrol et).
 - [ ] **EN:** Pull resort pistes + lifts (OSM / OpenSnowMap via Overpass Turbo). **TR:** Resort pistlerini + lift'lerini çek (Overpass Turbo ile OSM / OpenSnowMap).
 - [ ] **EN:** Render in a real map engine (MapLibre GL). **TR:** Gerçek harita motorunda render et (MapLibre GL).
 - [ ] **EN:** Build the routing engine — graph + hub gap-filling (THE MOAT; hardest part; use the most powerful model available). **TR:** Rotalama motorunu kur — grafik + hub boşluk-doldurma (ASIL AVANTAJ; en zor kısım; mevcut en güçlü modeli kullan).
 - [ ] **EN:** Wire real GPS to the map (tracking accuracy at speed). **TR:** Gerçek GPS'i haritaya bağla (hızda takip doğruluğu).
 - [ ] **EN:** Offline map download + live alerts online ("map offline, info online"). **TR:** Çevrimdışı harita indirme + canlı uyarılar online ("harita offline, bilgi online").
+- [ ] **EN:** Cloud backend (Supabase preferred), after the routing engine — real auth + database, multi-device, data follows the account across phones. **TR:** Bulut arka uç (tercihen Supabase), rotalama motorundan sonra — gerçek kimlik doğrulama + veritabanı, çok cihaz, veri hesapla telefonlar arası taşınır.
+- [ ] **EN:** Community features on that backend — reports shared between users, live alerts, friends on the map, shared run ratings. **TR:** Bu backend üzerinde topluluk özellikleri — kullanıcılar arası raporlar, canlı uyarılar, haritada arkadaşlar, paylaşılan pist puanları.
 - [ ] **EN:** Field test — founder + friends on-mountain. **TR:** Saha testi — kurucu + arkadaşlar dağda.
 
 ---
 
 ## 🔮 LATER (CLOUD / SCALE STAGE) / SONRA (BULUT / ÖLÇEK AŞAMASI)
 
-- [ ] **EN:** Cloud backend (Supabase preferred) — real auth + database, multi-device, data follows the account across phones. **TR:** Bulut arka uç (tercihen Supabase) — gerçek kimlik doğrulama + veritabanı, çok cihaz, veri hesapla telefonlar arası taşınır.
 - [ ] **EN:** Usage analytics (PostHog / Firebase Analytics). **TR:** Kullanım analitiği (PostHog / Firebase Analytics).
 - [ ] **EN:** Real OAuth (Apple needs paid dev account + real build, not Expo Go). **TR:** Gerçek OAuth (Apple ücretli geliştirici hesabı + gerçek build ister, Expo Go değil).
+- [ ] **EN:** Check the name — an iOS app called "Ski Nav" built on OSM data already exists; check trademark/positioning before committing to it. **TR:** İsmi kontrol et — OSM verisi üzerine kurulu "Ski Nav" adında bir iOS uygulaması zaten var; isme karar vermeden önce marka/konumlandırmayı kontrol et.
 - [ ] **EN:** Monetization model — B2C subscription vs B2B sell-to-resorts (open, undecided). **TR:** Para kazanma modeli — B2C abonelik vs B2B resort'a satış (açık, kararsız).
 
 ---
@@ -80,7 +95,9 @@ These describe the *prototype*; some are already resolved in the native build �
 - [ ] **EN:** Navigation screen shows hardcoded steps regardless of chosen route/run — pass real steps as props. **TR:** Navigasyon ekranı seçilen rotadan bağımsız sabit adımlar gösteriyor — gerçek adımları prop olarak geçir.
 - [ ] **EN:** "At starting point" detection uses string-match, not GPS proximity. **TR:** "Başlangıç noktasında" tespiti GPS yakınlığı değil metin eşleşmesi kullanıyor.
 - [ ] **EN:** Map is static SVG art, not a real map (replaced by MapLibre in native routing stage). **TR:** Harita statik SVG çizimi, gerçek harita değil (native rotalama aşamasında MapLibre ile değişir).
-- [ ] **EN:** Stub buttons: Clear history, alert-card actions, friend invite, QR code, emergency call links, photo upload, locate-friend-on-map. **TR:** Geçici düğmeler: Geçmişi temizle, uyarı-kartı eylemleri, arkadaş daveti, QR kod, acil arama bağlantıları, fotoğraf yükleme, arkadaşı-haritada-bul.
+- [ ] **EN:** Stub buttons: Clear history, alert-card actions, friend invite, QR code, photo upload, locate-friend-on-map. **TR:** Geçici düğmeler: Geçmişi temizle, uyarı-kartı eylemleri, arkadaş daveti, QR kod, fotoğraf yükleme, arkadaşı-haritada-bul.
+- [ ] **EN:** ⚠️ **Must fix before the field test:** the Emergency screen shows and shares a hardcoded Zermatt location while claiming "GPS Lock Active · Sharing with resort", and the Ski Patrol number (1414) is Swiss, while both resort candidates are in France. **TR:** ⚠️ **Saha testinden önce düzeltilmeli:** Acil Durum ekranı sabit bir Zermatt konumu gösterip paylaşıyor ve "GPS Lock Active · Sharing with resort" diyor; Kayak Devriyesi numarası (1414) İsviçre'ye ait, oysa iki resort adayı da Fransa'da.
+- [ ] **EN:** The Report screen says other skiers and staff "have been notified", but reports are not saved or sent anywhere, and its header is still hardcoded to Zermatt. **TR:** Bildir ekranı diğer kayakçıların ve personelin "bilgilendirildiğini" söylüyor, ama raporlar hiçbir yere kaydedilmiyor veya gönderilmiyor; başlığı da hâlâ sabit Zermatt.
 - [ ] **EN:** Weather + alert data hardcoded — needs real APIs. **TR:** Hava + uyarı verisi sabit — gerçek API'ler gerekir.
 
 ---
@@ -100,6 +117,7 @@ These describe the *prototype*; some are already resolved in the native build �
 
 ## 🗂️ REFERENCE / REFERANS
 
+- **Project rules for Claude Code / Claude Code proje kuralları:** `CLAUDE.md`
 - **Prototype file / Prototip dosyası:** `skinav.jsx` (the React chat prototype — visual + logic spec)
 - **Decision logs / Karar günlükleri:** `SKINAV_NOTES_EN.md`, `SKINAV_NOTES_TR.md` (full reasoning behind each decision)
 - **Map data / Harita verisi:** OpenStreetMap / OpenSnowMap, extracted via Overpass Turbo (overpass-turbo.eu); elevation via NASA SRTM
@@ -107,4 +125,4 @@ These describe the *prototype*; some are already resolved in the native build �
 
 ---
 
-*Last updated / Son güncelleme: 2026-07-06 — fixes: real Change Password, working Emergency call/share buttons, Alerts auto-mark-read, change-resort-from-Profile. Earlier: pushed to GitHub (https://github.com/lerilevi/skinav) with a secrets-safe .gitignore + .env.example; reconciled status marks against the actual code. / düzeltmeler: gerçek Şifre Değiştir, çalışan Acil durum düğmeleri, Uyarılar otomatik okundu, Profil'den resort değiştir. Öncesinde: GitHub'a gönderildi, durum işaretleri gerçek kodla eşitlendi.*
+*Last updated / Son güncelleme: 2026-12-25 — moved to a Mac, added `CLAUDE.md`, added the KEY DECISIONS section, moved the backend ahead of the field test. / Mac'e taşındı, `CLAUDE.md` eklendi, ÖNEMLİ KARARLAR bölümü eklendi, backend saha testinin önüne alındı. Earlier / Öncesinde (2026-07-06): fixes: real Change Password, working Emergency call/share buttons, Alerts auto-mark-read, change-resort-from-Profile. Earlier: pushed to GitHub (https://github.com/lerilevi/skinav) with a secrets-safe .gitignore + .env.example; reconciled status marks against the actual code. / düzeltmeler: gerçek Şifre Değiştir, çalışan Acil durum düğmeleri, Uyarılar otomatik okundu, Profil'den resort değiştir. Öncesinde: GitHub'a gönderildi, durum işaretleri gerçek kodla eşitlendi.*

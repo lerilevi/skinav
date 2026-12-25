@@ -194,3 +194,74 @@ Bir sonraki kayak gezisi resort'u belirleyene (ve OSM kapsamı kontrol edilene) 
 
 ### Ucuz risk-azaltma adımı (her zaman, kodsuz)
 - Bir resort'a karar vermeden önce **Overpass Turbo** (overpass-turbo.eu) içinde bir pist sorgusu çalıştırıp OSM kapsam kalitesini kontrol et. Eksik veri = daha zor yapım.
+
+
+---
+
+## 💾 Veri Saklama Kararı — "Şimdi cihazda, sonra bulutta" (Haziran 2026)
+
+Native yapım sırasında karar verildi (Claude Code hesap + verinin nerede tutulacağını sordu).
+
+- **ŞİMDİ: Cihazda saklama** (telefonda AsyncStorage). Gerçek kayıt/giriş, profil/istatistik/tercihler cihazda saklanır, uygulama yeniden başlatmasından sağ çıkar, gerçek doğrulama. **Sıfır harici kurulum, Expo Go'da anında çalışır.** Arkadaş-aile saha testi için doğru seçim — dağda hızlıca çalışır hale getir.
+- **SONRA: Bulut (tercihen Supabase)** uygulama faydalı olduğu kanıtlanınca. Gerçek bulut kimlik doğrulama + veritabanı, çok cihazlı.
+- **Neden bu sıra:** ilk testte kimse test ortasında telefon değiştirmez, bu yüzden cihazda saklama yeterli; bulut kurulumu (hesaplar, anahtarlar, OAuth, Apple ücretli geliştirici hesabı) henüz gerekmeyen bir sürtünme.
+
+### Hatırlanacak ödün (tradeoff)
+- **Cihazda:** veri *telefona* bağlı. Kullanıcı telefon değiştirirse verisi taşınmaz — yeni cihazda sıfırdan başlar. Test için uygun, uzun vadede gerçek kullanıcılar için değil.
+- **Bulut:** veri *hesaba* bağlı. Kullanıcı SkiNav'a (kendi hesabı, e-posta/Google ile) herhangi bir yeni telefonda giriş yapar → verisi otomatik iner. Telefon-değiştirme sorununu çözen şey bu. Not: veriyi taşıyan, kullanıcının SkiNav hesabı üzerinden SkiNav'ın *kendi* bulutu — telefonun genel iCloud/Google cihaz yedeği değil.
+
+### Yapım notu
+- Cihazda saklarken **veri katmanını kolay değiştirilebilir tut** ki sonra Supabase'e geçiş baştan yazma değil, temiz bir değişiklik olsun. (Claude Code'a bu söylendi.)
+
+
+---
+
+## 🪵 Loglama Sistemi — KARAR VERİLDİ (Haziran 2026)
+
+Kurucu loglama istiyor. Karar: **şimdi çökme loglaması, sonra kullanım analitiği** (veri saklamayla aynı "şimdi vs sonra" mantığı).
+
+- **✅ ŞİMDİ — Hata / çökme loglaması (Sentry).** Saha testi için ESAS. Arkadaşlar dağda test ederken yanlarında olmayacaksın; çökme loglaması olmadan elde ettiğin tek şey "çalışmayı durdurdu" olur. Onunla; tam hatayı, ekranı ve cihazı alırsın. Sentry'nin ücretsiz katmanı var ve Expo ile çalışır. → Claude Code için talimat: *"Çökme ve hata loglaması için Sentry ekle, Expo ile çalışacak şekilde kur."*
+- **⏳ SONRA — Kullanım analitiği (PostHog / Firebase Analytics).** Faydalı ama henüz ESAS değil. Kullanıcıların ne yaptığını izler (bakılan pistler, dokunuşlar, bırakma noktaları). 3–4 kişilik arkadaş testinde onlara doğrudan sorabilirsin, bu yüzden analitik şimdilik az kazanç için kurulum ekler. Bulut / gerçek-kullanıcı aşamasında ekle.
+- **Ücretsiz alışkanlık — geliştirici/debug loglaması.** Yapım sırasında yapılandırılmış log ifadeleri; baştan iyi pratik, neredeyse sıfır maliyet.
+
+**Özet:** ikisi de değerlendirildi; şu an yalnızca çökme loglaması esas. Kullanım analitiği ertelendi, iptal edilmedi.
+
+
+---
+
+## 🗓️ Fable 5 Penceresi + Resort Kararı (4 Temmuz 2026)
+
+- **Fable 5 (güçlü model) 7 Temmuz'a kadar mevcut.** Karar: **rotalama motorunu bu 3 günlük pencereye SIKIŞTIRMA** (seçenek B). Yarım kalmış rotalama motoru, hiç başlamamıştan kötüdür; en zor ve en kritik parça, ve önce resort verisi gerekir.
+- **Bu pencere (normal model, Fable 5 gerekmez):** GitHub repo kurulumu → PROGRESS.md native temizliği → küçük düzeltmeler → Sentry çökme loglaması.
+- **Rotalama motoru → ertelendi**, bir sonraki güçlü model / resort verisi hazır olunca.
+- **Güçlü model kodlamasının gerçekten değdiği yerler (sonrası için), öncelik sırasıyla:** (1) rotalama motoru / hub boşluk-doldurma — asıl avantaj, (2) OSM → rotalanabilir graf işleme, (3) GPS↔harita bağlama. Güçlü model GEREKMEYEN: harita gösterimi (MapLibre halleder), arayüz, ekranlar.
+- **Resort kararı:** iki hedef seçildi — **Espace Killy** (Tignes + Val d'Isère) ve **Les 3 Vallées** — ama **BİRİYLE başla**. İkisi de dev (rotalama = zor kısım, iki devasa alanı aynı anda çözme). Bir sonraki gezinin gittiğiyle başla; önce Overpass Turbo'da OSM kapsamını kontrol et, verisi temiz olanı seç. İkinci resort bekler — biri çalışınca ikincisi çok daha kolay.
+- **Kurulduğu teyit edildi (Claude Code kod kontrolüne göre):** cihazda kimlik doğrulama + kalıcılık gerçek (e-posta giriş, güvenli şifreler, profil/tercih/istatistik yeniden başlatmada korunur, oturum otomatik geri gelir, çıkış/silme) — sadece karar değil, uygulandı.
+- **Süreç:** PROGRESS.md artık NATIVE durumu takip ediyor (prototip değil); prototip-only özellikler ayrılıyor. Claude Code'a tüm promptlar İngilizce gönderiliyor.
+
+
+---
+
+## 🌐 KRİTİK: Topluluk özellikleri SUNUCU gerektirir (Temmuz 2026)
+
+**Bulunan açık:** Sadece cihazda saklama ile, bir kullanıcı "Blue 7 buzlu" raporu girerse o veri **kendi telefonunda kalır**. Başka kimse görmez. Uygulamadaki Report ekranı ve "5 skiers reported this" uyarıları **sahte demo verisi** — kullanıcılar arasında gerçek bir paylaşım yok.
+
+**Gerçekte nasıl çalışması lazım:** Sunucu (backend) buluşma noktasıdır. A kullanıcısının telefonu raporu sunucuya gönderir → sunucu saklar → diğer kullanıcıların telefonları sunucuya sorar "burada yeni bir şey var mı?" → uyarı onların ekranında belirir. Sunucu olmadan her kullanıcı izole bir ada olur.
+
+### Neye sunucu gerekir, neye gerekmez
+| Özellik | Sunucu gerekir mi? |
+|---|---|
+| Harita, rotalar, kendi profilin, kendi istatistiklerin | ❌ Hayır — cihazda çalışır |
+| **Kullanıcıların birbirine rapor göndermesi** | ✅ **Evet, şart** |
+| **Canlı uyarılar (lift kapandı, pist buzlu)** | ✅ **Evet, şart** |
+| Arkadaşların haritada görünmesi | ✅ Evet |
+| Popüler Pist puanlamaları (paylaşılan) | ✅ Evet |
+
+**Sonuç:** SkiNav'ın "topluluk" yarısı backend olmadan çalışamaz. Bu, "şimdi cihazda, sonra bulutta" kararıyla dolaylı olarak ertelenmişti ama sonucu net yazılmamıştı.
+
+### KARAR: Seçenek B — saha testinden önce backend kurulacak
+**Kurucunun gerekçesi:** saha testi vakti sınırlı (gerçek bir kayak gezisi, sezon içinde gerekiyor), o yüzden uygulama olabildiğince tam olmalı ki tek seferde her özellik test edilebilsin. Geçerli — saha testleri nadir ve pahalı.
+
+**⚠️ SIRALAMA UYARISI (önemli):** **Önce rotalama motoru**, sonra backend. Sebep: rotalama motoru asıl ürün ("dağ için Google Haritalar") ve harita/rotalar ekranları hâlâ placeholder. Geziden önce sadece biri bitecekse, o rotalama olmalı — çalışan navigasyon olmadan topluluk raporlarını test etmek, yanlış şeyi test etmek olur. Backend değerli ama ikincil.
+
+**Saha testinden önce hedef sıra:** (1) resort + OSM verisi → (2) MapLibre harita → (3) **rotalama motoru** → (4) GPS → (5) Supabase backend + topluluk özellikleri → (6) Sentry → (7) saha testi.

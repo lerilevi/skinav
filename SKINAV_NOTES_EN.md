@@ -194,3 +194,74 @@ Hold these until the next ski trip picks the resort (and its OSM coverage is che
 
 ### Cheap de-risking step (anytime, no code)
 - Before committing to a resort, run a piste query in **Overpass Turbo** (overpass-turbo.eu) to check its OSM coverage quality. Patchy data = harder build.
+
+
+---
+
+## 💾 Data Storage Decision — "On-device now, cloud later" (June 2026)
+
+Decided during the native build (Claude Code asked where accounts + data should live).
+
+- **NOW: On-device storage** (AsyncStorage on the phone). Real signup/login, profile/stats/prefs saved on the device, survives app restarts, real validation. **Zero external setup, works in Expo Go immediately.** Right choice for the friends-and-family field test — get it working on the mountain fast.
+- **LATER: Cloud (Supabase preferred)** once the app is proven useful. Real cloud auth + database, multi-device.
+- **Why this order:** for the first test nobody switches phones mid-test, so on-device is fine; cloud setup (accounts, keys, OAuth, Apple paid dev account) is friction we don't need yet.
+
+### The tradeoff to remember
+- **On-device:** data is tied to the *phone*. If a user switches phones, their data does NOT follow — they'd start fresh on the new device. Fine for testing, not for real users long-term.
+- **Cloud:** data is tied to the *account*. User logs into SkiNav (its own account, via email/Google) on any new phone → their data downloads automatically. This is what solves the phone-change problem. Note: it's SkiNav's *own* cloud carrying the data via the user's SkiNav account — not the phone's generic iCloud/Google device backup.
+
+### Build note
+- When building on-device, **keep the data layer easy to swap** so moving to Supabase later is a clean change, not a rewrite. (Told Claude Code this.)
+
+
+---
+
+## 🪵 Logging System — DECIDED (June 2026)
+
+Founder wants logging. Decision: **crash logging now, usage analytics later** (same "now vs later" logic as data storage).
+
+- **✅ NOW — Error / crash logging (Sentry).** ESSENTIAL for the field test. When friends test on the mountain you won't be next to them; without crash logging all you get is "it stopped working." With it you get the exact error, screen, and device. Sentry has a free tier and works with Expo. → Instruction for Claude Code: *"Add Sentry for crash and error logging, set it up to work with Expo."*
+- **⏳ LATER — Usage analytics (PostHog / Firebase Analytics).** Useful but NOT essential yet. Tracks what users do (runs viewed, taps, drop-off). For a 3–4 person friends test you can just ask them directly, so analytics adds setup for little gain now. Add around the cloud / real-users stage.
+- **Free habit — developer/debug logging.** Structured log statements while building; good practice from the start, near-zero cost.
+
+**Bottom line:** both were considered; only crash logging is essential right now. Usage analytics is deferred, not dropped.
+
+
+---
+
+## 🗓️ Fable 5 Window + Resort Decision (July 4, 2026)
+
+- **Fable 5 (powerful model) available until Jul 7.** Decision: **do NOT rush the routing engine into this 3-day window** (option B). A half-built routing engine is worse than not started; it's the hardest, most critical piece and needs resort data first.
+- **This window (normal model, no Fable 5 needed):** GitHub repo setup → PROGRESS.md native cleanup → small fixes → Sentry crash logging.
+- **Routing engine → deferred** to the next powerful-model availability / when resort data is ready.
+- **Where strong-model coding is genuinely worth it (for later), in priority:** (1) routing engine / hub gap-filling — the moat, (2) OSM → routable graph processing, (3) GPS↔map binding. NOT strong-model work: map rendering (MapLibre handles it), UI, screens.
+- **Resort decision:** two targets chosen — **Espace Killy** (Tignes + Val d'Isère) and **Les 3 Vallées** — but **start with ONE**. Both are huge (routing = the hard part, don't tackle two massive areas at once). Begin with whichever the next trip actually visits; check OSM coverage in Overpass Turbo first and pick the cleaner data. The second resort waits — once one works, the second is far easier.
+- **Confirmed built (per Claude Code code-check):** on-device auth + persistence is real (email login, hashed passwords, profile/prefs/stats persist across restarts, session auto-restore, logout/delete) — not just decided, it's implemented.
+- **Process:** PROGRESS.md now tracks NATIVE status (not prototype); prototype-only features are being split out. All prompts to Claude Code sent in English.
+
+
+---
+
+## 🌐 CRITICAL: Community features REQUIRE a server (July 2026)
+
+**The gap found:** With on-device-only storage, if a user reports "Blue 7 is icy," that data **stays on their phone**. Nobody else sees it. The Report screen and "5 skiers reported this" alerts in the app are **fake demo data** — there is no actual sharing between users.
+
+**How it must actually work:** A server (backend) is the meeting point. User A's phone sends the report to the server → the server stores it → other users' phones ask the server "anything new here?" → the alert appears on their screens. Without a server, every user is an isolated island.
+
+### What needs a server vs what doesn't
+| Feature | Server needed? |
+|---|---|
+| Map, routes, own profile, own stats | ❌ No — works on-device |
+| **Users sending reports to each other** | ✅ **Yes, required** |
+| **Live alerts (lift closed, piste icy)** | ✅ **Yes, required** |
+| Friends visible on the map | ✅ Yes |
+| Popular Runs ratings (shared) | ✅ Yes |
+
+**Implication:** the "community" half of SkiNav cannot work without a backend. This was implicitly deferred by the "on-device now, cloud later" decision, but the consequence wasn't spelled out.
+
+### DECISION: Option B — build the backend before the field test
+**Founder's reasoning:** field-test time is limited (needs an actual ski trip, in season), so the app should be as complete as possible to test every feature in one go. Valid — field tests are rare and expensive.
+
+**⚠️ SEQUENCING WARNING (important):** Build the **routing engine FIRST**, backend second. Reason: the routing engine is the core product ("Google Maps for the mountain") and the map/routes screens are still placeholders. If only one gets finished before the trip, it must be routing — testing community reports with no working navigation would be testing the wrong thing. Backend is valuable but secondary.
+
+**Target order before field test:** (1) resort + OSM data → (2) MapLibre map → (3) **routing engine** → (4) GPS → (5) Supabase backend + community features → (6) Sentry → (7) field test.
