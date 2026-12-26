@@ -14,9 +14,9 @@
 
 ## 📍 CURRENT STATUS / MEVCUT DURUM
 
-**EN:** Prototype (React chat artifact) complete. Native React Native build scaffolded in Claude Code and **running successfully on a real phone via Expo Go** (July 2026). On-device storage chosen **and built** — real email signup/login and data that persists across app restarts. GitHub setup and the first round of fixes are done. Development moved from Windows to a Mac (December 2026). Map and Routes tabs are still placeholders. Next: choose the test resort, then follow the build order under KEY DECISIONS.
+**EN:** Prototype (React chat artifact) complete. Native React Native build scaffolded in Claude Code and **running successfully on a real phone via Expo Go** (July 2026). On-device storage chosen **and built** — real email signup/login and data that persists across app restarts. GitHub setup and the first round of fixes are done. Development moved from Windows to a Mac (December 2026). Map and Routes tabs are still placeholders. The test resort is chosen: **Les 3 Vallées**. Next: pull its OSM data and build the map (see FIELD TEST PLAN).
 
-**TR:** Prototip (React sohbet artifact'i) tamamlandı. Native React Native yapımı Claude Code'da kuruldu ve **Expo Go ile gerçek telefonda başarıyla çalışıyor** (Temmuz 2026). Cihazda saklama seçildi **ve yapıldı** — gerçek e-posta kayıt/giriş ve uygulama yeniden başlatıldığında kalıcı veri. GitHub kurulumu ve ilk düzeltmeler bitti. Geliştirme Windows'tan Mac'e taşındı (Aralık 2026). Harita ve Rotalar sekmeleri hâlâ yer tutucu. Sırada: test resort'unu seçmek, sonra ÖNEMLİ KARARLAR altındaki yapım sırasını izlemek.
+**TR:** Prototip (React sohbet artifact'i) tamamlandı. Native React Native yapımı Claude Code'da kuruldu ve **Expo Go ile gerçek telefonda başarıyla çalışıyor** (Temmuz 2026). Cihazda saklama seçildi **ve yapıldı** — gerçek e-posta kayıt/giriş ve uygulama yeniden başlatıldığında kalıcı veri. GitHub kurulumu ve ilk düzeltmeler bitti. Geliştirme Windows'tan Mac'e taşındı (Aralık 2026). Harita ve Rotalar sekmeleri hâlâ yer tutucu. Test resort'u seçildi: **Les 3 Vallées**. Sırada: OSM verisini çekmek ve haritayı yapmak (SAHA TESTİ PLANI'na bakın).
 
 ---
 
@@ -27,10 +27,29 @@ Full reasoning is in the `SKINAV_NOTES` files. / Tüm gerekçeler `SKINAV_NOTES`
 - **EN:** **Build order before the field test:** (1) resort + OSM data → (2) MapLibre map → (3) **routing engine** → (4) GPS → (5) Supabase backend + community features → (6) Sentry → (7) field test. **TR:** **Saha testinden önce yapım sırası:** (1) resort + OSM verisi → (2) MapLibre harita → (3) **rotalama motoru** → (4) GPS → (5) Supabase backend + topluluk özellikleri → (6) Sentry → (7) saha testi.
 - **EN:** **The backend is built before the field test** (July 2026; changes the earlier "cloud later" timing). Shared reports, live alerts, friends on the map and shared ratings cannot work without a server. Map, routes, own profile and own stats stay on-device. **TR:** **Backend saha testinden önce kurulacak** (Temmuz 2026; önceki "sonra bulutta" zamanlamasını değiştirir). Paylaşılan raporlar, canlı uyarılar, haritada arkadaşlar ve paylaşılan puanlar sunucu olmadan çalışamaz. Harita, rotalar, kendi profilin ve istatistiklerin cihazda kalır.
 - **EN:** **Routing engine first, backend second.** If only one is finished before the trip, it must be routing. Do not rush it; it needs resort data and the strongest model available. **TR:** **Önce rotalama motoru, sonra backend.** Geziden önce yalnızca biri bitecekse, o rotalama olmalı. Aceleye getirme; resort verisi ve mevcut en güçlü model gerekir.
-- **EN:** **Resort candidates:** Espace Killy (Tignes + Val d'Isère) and Les 3 Vallées. Start with **one**: whichever the next trip visits, after checking its OSM coverage. **TR:** **Resort adayları:** Espace Killy (Tignes + Val d'Isère) ve Les 3 Vallées. **Biriyle** başla: OSM kapsamı kontrol edildikten sonra, bir sonraki gezinin gittiği.
+- **EN:** **Test resort: Les 3 Vallées** (decided 2026-12-26). Espace Killy can follow later. **TR:** **Test resort'u: Les 3 Vallées** (2026-12-26'da karar verildi). Espace Killy sonra eklenebilir.
 - **EN:** **From the map stage on, SkiNav needs its own development build** (Xcode on the Mac): MapLibre does not run inside Expo Go. Sharing with friends' iPhones needs the paid Apple Developer Program. **TR:** **Harita aşamasından itibaren SkiNav kendi geliştirme build'ine ihtiyaç duyar** (Mac'te Xcode): MapLibre, Expo Go içinde çalışmaz. Arkadaşların iPhone'larıyla paylaşmak ücretli Apple Developer Program gerektirir.
 - **EN:** **Resort data is pulled automatically** (OSM), never entered by hand. **TR:** **Resort verisi otomatik çekilir** (OSM), asla elle girilmez.
 - **EN:** **First users: founder + friends (B2C start).** All skill levels. Monetization is deferred until the first real test. **TR:** **İlk kullanıcılar: kurucu + arkadaşlar (B2C başlangıç).** Her seviye. Para kazanma ilk gerçek teste kadar ertelendi.
+
+---
+
+## 🎯 FIELD TEST PLAN / SAHA TESTİ PLANI
+
+**EN:** At least 2 friends test in Les 3 Vallées in January 2027, without the founder. The app must be ready by **15 January** and installed before they travel. Because nobody can fix a problem on the mountain, reliability comes before extra features.
+**TR:** En az 2 arkadaş Ocak 2027'de Les 3 Vallées'de kurucu olmadan test edecek. Uygulama **15 Ocak**'a kadar hazır olmalı ve yola çıkmadan önce yüklenmeli. Dağda kimse sorun düzeltemeyeceği için güvenilirlik ek özelliklerden önce gelir.
+
+| Target / Hedef | EN | TR |
+|---|---|---|
+| 28 Dec / Ara | Emergency + Report screens fixed, resort chosen (done 26 Dec) | Acil Durum + Bildir ekranları düzeltildi, resort seçildi (26 Aralık'ta bitti) |
+| 1 Jan / Oca | Real resort map on a real iPhone | Gerçek iPhone'da gerçek resort haritası |
+| 4 Jan / Oca | First TestFlight upload, so Apple's review happens early | İlk TestFlight yüklemesi, Apple incelemesi erken yapılsın diye |
+| 7 Jan / Oca | Routing + live GPS | Rotalama + canlı GPS |
+| **8 Jan / Oca** | **Checkpoint: is routing reliable?** If not, drop shared reports/alerts | **Kontrol noktası: rotalama güvenilir mi?** Değilse paylaşılan raporlar/uyarılar çıkarılır |
+| 12 Jan / Oca | Offline map, Sentry; shared reports/alerts only if routing is ready | Çevrimdışı harita, Sentry; paylaşılan raporlar/uyarılar yalnızca rotalama hazırsa |
+| 13–15 Jan / Oca | Fixes only; friends install the app | Yalnızca düzeltmeler; arkadaşlar uygulamayı yükler |
+
+**EN:** After the test: friends on the map, shared ratings, Apple/Google sign-in. **TR:** Testten sonra: haritada arkadaşlar, paylaşılan puanlar, Apple/Google ile giriş.
 
 ---
 
@@ -67,9 +86,9 @@ Full reasoning is in the `SKINAV_NOTES` files. / Tüm gerekçeler `SKINAV_NOTES`
 
 ## ⏳ NEXT (RESORT-DEPENDENT) / SIRADAKİ (RESORT'A BAĞLI)
 
-Hold until the next ski trip picks the resort (and its OSM coverage is checked). / Bir sonraki kayak gezisi resort'u belirleyene (ve OSM kapsamı kontrol edilene) kadar beklet.
+Resort chosen and OSM coverage checked (2026-12-26), so this work can start. / Resort seçildi ve OSM kapsamı kontrol edildi (2026-12-26), bu işler başlayabilir.
 
-- [ ] **EN:** Choose test resort: Espace Killy or Les 3 Vallées (decided by next actual trip; check OSM coverage in Overpass Turbo first). **TR:** Test resort'unu seç: Espace Killy veya Les 3 Vallées (bir sonraki gezi belirler; önce Overpass Turbo'da OSM kapsamını kontrol et).
+- [x] **EN:** Choose test resort: **Les 3 Vallées**. OSM coverage checked and good (area checked includes a small part of La Plagne): 1,162 downhill run lines (~560 km), 99% with a difficulty; 176 lifts, 155 named. Joining gaps of up to 50 m puts 159 of 176 lifts and 1,129 of 1,162 runs in one network where each can be reached from the others. For the routing engine: gap-filling is required (only 105 lifts connect without it), about a third of run lines have no name or number, most stations have no elevation (use an elevation source), and a few gondolas need riding down as well as up. **TR:** Test resort'unu seç: **Les 3 Vallées**. OSM kapsamı kontrol edildi, iyi (kontrol edilen alan La Plagne'ın küçük bir kısmını içerir): 1.162 iniş pisti çizgisi (~560 km), %99'unda zorluk bilgisi var; 176 lift, 155'i isimli. 50 m'ye kadar boşluklar birleştirilince 176 liftin 159'u ve 1.162 pistin 1.129'u, birbirinden ulaşılabilen tek bir ağda. Rotalama motoru için: boşluk doldurma şart (onsuz yalnızca 105 lift bağlanıyor), pist çizgilerinin yaklaşık üçte birinde isim veya numara yok, istasyonların çoğunda yükseklik yok (bir yükseklik kaynağı kullan), birkaç gondolla aşağı da inilebilmeli.
 - [ ] **EN:** Pull resort pistes + lifts (OSM / OpenSnowMap via Overpass Turbo). **TR:** Resort pistlerini + lift'lerini çek (Overpass Turbo ile OSM / OpenSnowMap).
 - [ ] **EN:** Render in a real map engine (MapLibre GL). **TR:** Gerçek harita motorunda render et (MapLibre GL).
 - [ ] **EN:** Build the routing engine — graph + hub gap-filling (THE MOAT; hardest part; use the most powerful model available). **TR:** Rotalama motorunu kur — grafik + hub boşluk-doldurma (ASIL AVANTAJ; en zor kısım; mevcut en güçlü modeli kullan).
@@ -98,8 +117,10 @@ These describe the *prototype*; some are already resolved in the native build �
 - [ ] **EN:** "At starting point" detection uses string-match, not GPS proximity. **TR:** "Başlangıç noktasında" tespiti GPS yakınlığı değil metin eşleşmesi kullanıyor.
 - [ ] **EN:** Map is static SVG art, not a real map (replaced by MapLibre in native routing stage). **TR:** Harita statik SVG çizimi, gerçek harita değil (native rotalama aşamasında MapLibre ile değişir).
 - [ ] **EN:** Stub buttons: Clear history, alert-card actions, friend invite, QR code, photo upload, locate-friend-on-map. **TR:** Geçici düğmeler: Geçmişi temizle, uyarı-kartı eylemleri, arkadaş daveti, QR kod, fotoğraf yükleme, arkadaşı-haritada-bul.
-- [ ] **EN:** ⚠️ **Must fix before the field test:** the Emergency screen shows and shares a hardcoded Zermatt location while claiming "GPS Lock Active · Sharing with resort", and the Ski Patrol number (1414) is Swiss, while both resort candidates are in France. **TR:** ⚠️ **Saha testinden önce düzeltilmeli:** Acil Durum ekranı sabit bir Zermatt konumu gösterip paylaşıyor ve "GPS Lock Active · Sharing with resort" diyor; Kayak Devriyesi numarası (1414) İsviçre'ye ait, oysa iki resort adayı da Fransa'da.
-- [ ] **EN:** The Report screen says other skiers and staff "have been notified", but reports are not saved or sent anywhere, and its header is still hardcoded to Zermatt. **TR:** Bildir ekranı diğer kayakçıların ve personelin "bilgilendirildiğini" söylüyor, ama raporlar hiçbir yere kaydedilmiyor veya gönderilmiyor; başlığı da hâlâ sabit Zermatt.
+- [x] **EN:** Emergency screen no longer shows or shares a made-up Zermatt location, the "GPS Lock Active" claim, made-up nearby places or the Swiss number 1414. It offers 112 and a help message without a location. **TR:** Acil Durum ekranı artık uydurma Zermatt konumunu, "GPS Lock Active" iddiasını, uydurma yakın yerleri veya İsviçre numarası 1414'ü göstermiyor ya da paylaşmıyor. 112'yi ve konum içermeyen bir yardım mesajını sunuyor.
+- [x] **EN:** Report screen now says reports are not sent to anyone yet, and its header shows the chosen resort. Real sending comes with the backend. **TR:** Bildir ekranı artık raporların henüz kimseye gönderilmediğini söylüyor ve başlığı seçilen resort'u gösteriyor. Gerçek gönderim backend ile gelecek.
+- [ ] **EN:** Emergency screen: add real GPS position (with the GPS step) and each valley's ski patrol number, only after confirming it with the resort. **TR:** Acil Durum ekranı: gerçek GPS konumunu (GPS adımıyla) ve her vadinin kayak devriyesi numarasını, yalnızca resort ile doğruladıktan sonra ekle.
+- [ ] **EN:** ⚠️ **Fix before the field test:** the Map tab says "Live GPS · Offline maps", the Alerts screen shows sample alerts as if they were real, and the Friends screen shows made-up people. **TR:** ⚠️ **Saha testinden önce düzelt:** Harita sekmesi "Live GPS · Offline maps" diyor, Uyarılar ekranı örnek uyarıları gerçekmiş gibi gösteriyor, Arkadaşlar ekranı uydurma kişiler gösteriyor.
 - [ ] **EN:** Weather + alert data hardcoded — needs real APIs. **TR:** Hava + uyarı verisi sabit — gerçek API'ler gerekir.
 
 ---
@@ -127,4 +148,4 @@ These describe the *prototype*; some are already resolved in the native build �
 
 ---
 
-*Last updated / Son güncelleme: 2026-12-26 — upgraded to Expo SDK 58, confirmed on a real iPhone. / Expo SDK 58'e yükseltildi, gerçek iPhone'da doğrulandı. Earlier / Öncesinde (2026-12-25): moved to a Mac, added `CLAUDE.md`, added the KEY DECISIONS section, moved the backend ahead of the field test. / Mac'e taşındı, `CLAUDE.md` eklendi, ÖNEMLİ KARARLAR bölümü eklendi, backend saha testinin önüne alındı. Earlier / Öncesinde (2026-07-06): fixes: real Change Password, working Emergency call/share buttons, Alerts auto-mark-read, change-resort-from-Profile. Earlier: pushed to GitHub (https://github.com/lerilevi/skinav) with a secrets-safe .gitignore + .env.example; reconciled status marks against the actual code. / düzeltmeler: gerçek Şifre Değiştir, çalışan Acil durum düğmeleri, Uyarılar otomatik okundu, Profil'den resort değiştir. Öncesinde: GitHub'a gönderildi, durum işaretleri gerçek kodla eşitlendi.*
+*Last updated / Son güncelleme: 2026-12-26 — chose Les 3 Vallées and checked its OSM coverage, added the field test plan, removed false information from the Emergency and Report screens. / Les 3 Vallées seçildi ve OSM kapsamı kontrol edildi, saha testi planı eklendi, Acil Durum ve Bildir ekranlarındaki yanlış bilgiler kaldırıldı. Earlier / Öncesinde (2026-12-26): upgraded to Expo SDK 58, confirmed on a real iPhone. / Expo SDK 58'e yükseltildi, gerçek iPhone'da doğrulandı. Earlier / Öncesinde (2026-12-25): moved to a Mac, added `CLAUDE.md`, added the KEY DECISIONS section, moved the backend ahead of the field test. / Mac'e taşındı, `CLAUDE.md` eklendi, ÖNEMLİ KARARLAR bölümü eklendi, backend saha testinin önüne alındı. Earlier / Öncesinde (2026-07-06): fixes: real Change Password, working Emergency call/share buttons, Alerts auto-mark-read, change-resort-from-Profile. Earlier: pushed to GitHub (https://github.com/lerilevi/skinav) with a secrets-safe .gitignore + .env.example; reconciled status marks against the actual code. / düzeltmeler: gerçek Şifre Değiştir, çalışan Acil durum düğmeleri, Uyarılar otomatik okundu, Profil'den resort değiştir. Öncesinde: GitHub'a gönderildi, durum işaretleri gerçek kodla eşitlendi.*

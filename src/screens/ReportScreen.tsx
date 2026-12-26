@@ -6,6 +6,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { GradientButton } from '../components/GradientButton';
 import { Screen } from '../components/Screen';
 import { Header } from '../components/Header';
+import { useApp } from '../state/AppContext';
 import { fonts, theme } from '../theme';
 import type { MainTabsParamList } from '../navigation/types';
 
@@ -20,10 +21,11 @@ const TYPES = [
   { id: 'lift', icon: '🚡', label: 'Lift Issue', color: theme.yellow },
 ] as const;
 
-// SCREEN 7 — Report a condition. Resort-independent UI; submission is local-only
-// (no backend yet). Reachable as a bottom-tab.
+// SCREEN 7 — Report a condition. Resort-independent UI; nothing is saved or
+// sent until the backend exists, and the screen says so. Reachable as a bottom-tab.
 export function ReportScreen() {
   const navigation = useNavigation<Nav>();
+  const { resort } = useApp();
   const [selected, setSelected] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -43,10 +45,11 @@ export function ReportScreen() {
     return (
       <Screen edges={['top']}>
         <View style={styles.successWrap}>
-          <Text style={{ fontSize: 64, marginBottom: 16 }}>✅</Text>
-          <Text style={styles.successTitle}>Report Submitted</Text>
+          <Text style={{ fontSize: 64, marginBottom: 16 }}>🚧</Text>
+          <Text style={styles.successTitle}>Report Not Sent</Text>
           <Text style={styles.successDesc}>
-            Thanks! Other skiers and resort staff have been notified.
+            Sharing reports isn’t available yet, so nobody has been notified. If someone is hurt or in
+            danger, call 112.
           </Text>
           <GradientButton label="Back to Map" onPress={backToMap} style={{ paddingHorizontal: 0 }} />
         </View>
@@ -56,8 +59,9 @@ export function ReportScreen() {
 
   return (
     <Screen edges={['top']}>
-      <Header title="Report Issue" subtitle="Blue 7 · Marker 9 · Zermatt" borderless />
+      <Header title="Report Issue" subtitle={resort?.name} borderless />
       <ScrollView contentContainerStyle={styles.scroll}>
+        <Text style={styles.notice}>Preview only: reports aren’t sent to anyone yet.</Text>
         <Text style={styles.sectionLabel}>WHAT&apos;S THE ISSUE?</Text>
         <View style={styles.grid}>
           {TYPES.map((t) => {
@@ -96,7 +100,7 @@ export function ReportScreen() {
 
       <View style={styles.footer}>
         <GradientButton
-          label={selected ? 'Submit Report ⚠️' : 'Select an issue type'}
+          label={selected ? 'Try Report ⚠️' : 'Select an issue type'}
           onPress={() => selected && setSubmitted(true)}
           disabled={!selected}
           colors={[theme.orange, theme.yellow]}
@@ -110,6 +114,7 @@ export function ReportScreen() {
 
 const styles = StyleSheet.create({
   scroll: { paddingHorizontal: 24, paddingTop: 8, paddingBottom: 16 },
+  notice: { fontSize: 13, color: theme.yellow, marginBottom: 16, fontFamily: fonts.regular },
   sectionLabel: {
     fontSize: 12,
     fontFamily: fonts.bold,

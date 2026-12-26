@@ -10,19 +10,10 @@ import type { RootStackParamList } from '../navigation/types';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
-const REFERENCES = [
-  { icon: '🚑', label: 'Medical Center', dist: '1.2 km', dir: 'Base station' },
-  { icon: '🚡', label: 'Glacier Express (bottom)', dist: '600m', dir: 'Downhill' },
-  { icon: '🏠', label: 'Altitude Restaurant', dist: '300m', dir: 'Blue 7 downhill' },
-];
-
-// Hardcoded demo location (real GPS comes with the tracking sprint).
-const LOCATION_LINE = 'Blue 7 · Near Marker 9';
-const LOCATION_DETAIL = 'Zermatt Ski Resort · Altitude ~2,450m';
-
-// SCREEN 8 — Emergency. Call buttons open the phone dialer via tel: links (the
-// user still taps to dial — no auto-call); Share opens the OS share sheet with
-// the current location. Location block is hardcoded demo data.
+// SCREEN 8 — Emergency. The call button opens the phone dialer via a tel: link
+// (the user still taps to dial — no auto-call); the share button opens the OS
+// share sheet. Never show or send a position here until it comes from real GPS:
+// a wrong location could send rescuers to the wrong place.
 export function EmergencyScreen() {
   const navigation = useNavigation<Nav>();
 
@@ -42,11 +33,9 @@ export function EmergencyScreen() {
     }
   };
 
-  const shareLocation = async () => {
+  const shareHelpMessage = async () => {
     try {
-      await Share.share({
-        message: `🆘 SkiNav — I need help. My location: ${LOCATION_LINE}, ${LOCATION_DETAIL}.`,
-      });
+      await Share.share({ message: '🆘 I need help. Please call me now.' });
     } catch {
       // User dismissed the share sheet or it failed — nothing to do.
     }
@@ -62,50 +51,28 @@ export function EmergencyScreen() {
           </Pressable>
           <View>
             <Text style={styles.headerTitle}>🆘 EMERGENCY</Text>
-            <Text style={styles.headerSub}>Ski Patrol & Emergency Services</Text>
+            <Text style={styles.headerSub}>Emergency Services</Text>
           </View>
         </View>
 
         <ScrollView contentContainerStyle={styles.scroll}>
           {/* Location */}
           <View style={styles.locationCard}>
-            <Text style={styles.locationLabel}>YOUR CURRENT LOCATION</Text>
-            <Text style={styles.locationMain}>📍 {LOCATION_LINE}</Text>
-            <Text style={styles.locationSub}>{LOCATION_DETAIL}</Text>
-            <Text style={styles.gpsText}>● GPS Lock Active · Sharing with resort</Text>
+            <Text style={styles.locationLabel}>YOUR LOCATION</Text>
+            <Text style={styles.locationMain}>SkiNav can’t show your location yet</Text>
+            <Text style={styles.locationSub}>
+              Tell rescuers the resort, the piste name and the number on the nearest piste marker.
+            </Text>
           </View>
 
           {/* Actions */}
-          <View style={{ gap: 12, marginBottom: 20 }}>
-            <Pressable style={styles.callPrimary} onPress={() => callNumber('Ski Patrol', '1414')}>
-              <Text style={styles.callPrimaryText}>📞 Call Ski Patrol — 1414</Text>
+          <View style={{ gap: 12 }}>
+            <Pressable style={styles.callPrimary} onPress={() => callNumber('Emergency', '112')}>
+              <Text style={styles.callPrimaryText}>📞 Call Emergency — 112</Text>
             </Pressable>
-            <Pressable style={styles.callSecondary} onPress={() => callNumber('Emergency', '112')}>
-              <Text style={styles.callSecondaryText}>📱 Call Emergency — 112</Text>
+            <Pressable style={styles.shareBtn} onPress={shareHelpMessage}>
+              <Text style={styles.shareText}>📤 Send Help Message to Contact</Text>
             </Pressable>
-            <Pressable style={styles.shareBtn} onPress={shareLocation}>
-              <Text style={styles.shareText}>📤 Share Location with Contact</Text>
-            </Pressable>
-          </View>
-
-          {/* References */}
-          <View style={styles.refCard}>
-            <Text style={styles.refHeading}>NEAREST REFERENCES</Text>
-            {REFERENCES.map((r, i) => (
-              <View
-                key={r.label}
-                style={[styles.refRow, i < REFERENCES.length - 1 && styles.refRowBorder]}
-              >
-                <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center', flex: 1 }}>
-                  <Text style={{ fontSize: 18 }}>{r.icon}</Text>
-                  <View>
-                    <Text style={styles.refLabel}>{r.label}</Text>
-                    <Text style={styles.refDir}>{r.dir}</Text>
-                  </View>
-                </View>
-                <Text style={styles.refDist}>{r.dist}</Text>
-              </View>
-            ))}
           </View>
         </ScrollView>
       </SafeAreaView>
@@ -150,8 +117,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   locationMain: { fontSize: 15, fontFamily: fonts.bold, color: theme.white },
-  locationSub: { fontSize: 13, color: theme.gray, marginTop: 4, fontFamily: fonts.regular },
-  gpsText: { fontSize: 12, color: theme.green, marginTop: 6, fontFamily: fonts.regular },
+  locationSub: { fontSize: 13, color: theme.gray, marginTop: 4, lineHeight: 19, fontFamily: fonts.regular },
   callPrimary: {
     backgroundColor: theme.red,
     borderRadius: 16,
@@ -159,15 +125,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   callPrimaryText: { color: 'white', fontSize: 16, fontFamily: fonts.black },
-  callSecondary: {
-    backgroundColor: 'rgba(255,59,92,0.15)',
-    borderWidth: 2,
-    borderColor: 'rgba(255,59,92,0.33)',
-    borderRadius: 16,
-    padding: 18,
-    alignItems: 'center',
-  },
-  callSecondaryText: { color: theme.white, fontSize: 15, fontFamily: fonts.bold },
   shareBtn: {
     backgroundColor: 'rgba(59,158,255,0.1)',
     borderWidth: 1,
@@ -177,26 +134,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   shareText: { color: theme.white, fontSize: 15, fontFamily: fonts.bold },
-  refCard: {
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderRadius: 16,
-    padding: 16,
-  },
-  refHeading: {
-    fontSize: 11,
-    fontFamily: fonts.bold,
-    color: theme.gray,
-    letterSpacing: 2,
-    marginBottom: 12,
-  },
-  refRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 10,
-  },
-  refRowBorder: { borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)' },
-  refLabel: { fontSize: 13, fontFamily: fonts.bold, color: theme.white },
-  refDir: { fontSize: 11, color: theme.gray, fontFamily: fonts.regular },
-  refDist: { fontSize: 13, fontFamily: fonts.bold, color: theme.cyan },
 });
