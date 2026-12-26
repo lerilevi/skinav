@@ -15,6 +15,9 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 
+# Downloaded map data (scripts/pull-resort.mjs)
+.cache/
+
 # Metro
 .metro-health-check*
 

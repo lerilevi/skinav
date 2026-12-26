@@ -44,6 +44,84 @@ export interface Resort {
   lifts: number;
   difficulty: string;
   downloaded: boolean;
+  /** Set when the app has this resort's map data (see services/resortData.ts). */
+  slug?: ResortSlug;
+}
+
+export type ResortSlug = 'les-3-vallees';
+
+// ── Resort map data ──────────────────────────────────────────────────────
+// The shape written by scripts/pull-resort.mjs from OpenSkiData.
+
+/** [longitude, latitude, elevation in metres] — GeoJSON / MapLibre order. */
+export type GeoPoint = [number, number, number];
+
+// European colours: novice = green, easy = blue, intermediate = red,
+// advanced = black. Freeride is ungroomed and may be unpatrolled.
+export type RunDifficulty =
+  | 'novice'
+  | 'easy'
+  | 'intermediate'
+  | 'advanced'
+  | 'expert'
+  | 'extreme'
+  | 'freeride';
+
+interface RunBase {
+  /** OpenStreetMap IDs. Not unique: a run is split where another one overlaps it. */
+  osm: string[];
+  name?: string;
+  ref?: string;
+  /** Missing when nobody has mapped it: treat as unknown, never as easy. */
+  difficulty?: RunDifficulty;
+  grooming?: string;
+  /** A link between runs or lifts rather than a ski run. */
+  connection?: true;
+}
+
+/** Drawn in the direction of travel (downhill). */
+export interface RunLine extends RunBase {
+  kind: 'line';
+  twoWay: boolean;
+  path: GeoPoint[];
+}
+
+/** A wide slope drawn as a polygon: outer ring first, then holes. */
+export interface RunArea extends RunBase {
+  kind: 'area';
+  rings: GeoPoint[][];
+}
+
+export interface LiftStation {
+  name?: string;
+  position?: 'bottom' | 'mid' | 'top';
+  board?: boolean;
+  alight?: boolean;
+  at: GeoPoint;
+}
+
+export interface Lift {
+  osm: string[];
+  name?: string;
+  type: string;
+  /** Can you ride it down too? Missing when not mapped. */
+  twoWay?: boolean;
+  durationSec?: number;
+  capacityPerHour?: number;
+  /** Drawn in the direction of travel. */
+  path: GeoPoint[];
+  stations: LiftStation[];
+}
+
+export interface ResortData {
+  slug: ResortSlug;
+  name: string;
+  osm: string;
+  pulledAt: string;
+  /** Legally required: must be visible wherever the map is shown. */
+  attribution: string;
+  runs: (RunLine | RunArea)[];
+  lifts: Lift[];
 }
 
 // Season stats shown on the Account screen. Real accounts start at zero; these
