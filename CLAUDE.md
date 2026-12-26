@@ -1,7 +1,7 @@
 # SkiNav: project rules for Claude Code
 
 SkiNav is "Google Maps for the mountain": ski navigation, not fitness tracking.
-This is an **existing** Expo SDK 54 + TypeScript + React Navigation v7 app. Extend it; never re-scaffold it.
+This is an **existing** Expo SDK 58 + TypeScript + React Navigation v7 app. Extend it; never re-scaffold it.
 
 ## Where the truth lives
 

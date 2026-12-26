@@ -6,11 +6,6 @@
     "orientation": "portrait",
     "scheme": "skinav",
     "userInterfaceStyle": "dark",
-    "newArchEnabled": true,
-    "splash": {
-      "resizeMode": "contain",
-      "backgroundColor": "#071525"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.skinav.app"
@@ -25,7 +20,14 @@
       "bundler": "metro"
     },
     "plugins": [
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#071525",
+          "resizeMode": "contain"
+        }
+      ]
     ]
   }
 }
