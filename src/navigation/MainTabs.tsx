@@ -5,7 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { fonts, theme } from '../theme';
 import { AccountScreen } from '../screens/AccountScreen';
 import { ReportScreen } from '../screens/ReportScreen';
-import { MapPlaceholderScreen } from '../screens/MapPlaceholderScreen';
+import { MapScreen } from '../screens/MapScreen';
 import { RoutesPlaceholderScreen } from '../screens/RoutesPlaceholderScreen';
 import type { MainTabsParamList } from './types';
 
@@ -43,7 +43,7 @@ export function MainTabs() {
     >
       <Tab.Screen
         name="Map"
-        component={MapPlaceholderScreen}
+        component={MapScreen}
         options={{ tabBarIcon: ({ focused }) => <TabIcon name="Map" focused={focused} /> }}
       />
       <Tab.Screen

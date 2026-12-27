@@ -27,7 +27,8 @@
           "backgroundColor": "#071525",
           "resizeMode": "contain"
         }
-      ]
+      ],
+      "@maplibre/maplibre-react-native"
     ]
   }
 }
