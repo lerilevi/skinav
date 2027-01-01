@@ -1,5 +1,7 @@
 # SkiNav — Bilinen Kısıtlamalar ve Gelecek Çalışmalar
 
+> **Uygulamanın adı 1 Ocak 2027'de SkiNav'dan SnoWeGo'ya değişti**, çünkü başka bir uygulama bu ismi ve uygulama kimliğini zaten kullanıyordu. Aşağıdaki eski notlar eski ismi korur.
+
 Prototip olarak hazırlanmış veya geçici (stub) olarak bırakılmış ve ileride gerçek olarak hayata geçirilmesi gereken işlerin güncel listesi. Tematik sprint'ler halinde ele alabilmeniz için kategorilere ayrılmıştır.
 
 > Bu dosya, İngilizce ikizi `SKINAV_NOTES_EN.md` ile içerik olarak birebir aynı tutulur. Birine eklenen her madde diğerine de eklenir.

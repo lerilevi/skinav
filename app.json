@@ -1,21 +1,21 @@
 {
   "expo": {
-    "name": "SkiNav",
-    "slug": "skinav",
+    "name": "SnoWeGo",
+    "slug": "snowego",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "skinav",
+    "scheme": "snowego",
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.skinav.app",
+      "bundleIdentifier": "com.snowego.app",
       "config": {
         "usesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "com.skinav.app",
+      "package": "com.snowego.app",
       "adaptiveIcon": {
         "backgroundColor": "#071525"
       }

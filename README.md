@@ -1,6 +1,6 @@
-# SkiNav (React Native)
+# SnoWeGo (React Native)
 
-Native build of the SkiNav prototype — "Google Maps for the mountain." Expo +
+Native build of the SnoWeGo (formerly SkiNav) prototype — "Google Maps for the mountain." Expo +
 TypeScript + React Navigation. This repo ports the **resort-independent** screens
 from the React prototype (`skinav.jsx`); the map engine, GPS, routing, and resort
 data come in later sprints (see `SKINAV_NOTES_EN.md`).

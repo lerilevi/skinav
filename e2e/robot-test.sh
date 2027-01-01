@@ -27,8 +27,8 @@ ONLY=(); for t in "$@"; do
 # One simulator per group of tests, so they run at the same time.
 TO=(); [ -n "${ONLY[*]-}" ] && N=1 || N=3
 for i in $(seq 1 $N); do
-  SIM=$(xcrun simctl list devices -j | node -p "const n='SkiNav robot $i';Object.values(JSON.parse(require('fs').readFileSync(0)).devices).flat().find(d=>d.name===n&&d.isAvailable)?.udid??''")
-  [ -n "$SIM" ] || SIM=$(xcrun simctl create "SkiNav robot $i" "$DEVICE")
+  SIM=$(xcrun simctl list devices -j | node -p "const n='SnoWeGo robot $i';Object.values(JSON.parse(require('fs').readFileSync(0)).devices).flat().find(d=>d.name===n&&d.isAvailable)?.udid??''")
+  [ -n "$SIM" ] || SIM=$(xcrun simctl create "SnoWeGo robot $i" "$DEVICE")
   xcrun simctl boot "$SIM" 2>/dev/null || true
   xcrun simctl bootstatus "$SIM" > /dev/null
   xcrun simctl uninstall "$SIM" "$APP_ID" || true

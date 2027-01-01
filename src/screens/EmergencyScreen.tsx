@@ -59,7 +59,7 @@ export function EmergencyScreen() {
           {/* Location */}
           <View style={styles.locationCard}>
             <Text style={styles.locationLabel}>YOUR LOCATION</Text>
-            <Text style={styles.locationMain}>SkiNav can’t show your location yet</Text>
+            <Text style={styles.locationMain}>SnoWeGo can’t show your location yet</Text>
             <Text style={styles.locationSub}>
               Tell rescuers the resort, the piste name and the number on the nearest piste marker.
             </Text>

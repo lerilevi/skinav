@@ -62,7 +62,7 @@ export function WelcomeScreen() {
           {/* Logo */}
           <Text style={styles.tagline}>⛷ NAVIGATE THE MOUNTAIN</Text>
           <Text style={styles.logo}>
-            Ski<Text style={{ color: theme.cyan }}>Nav</Text>
+            Sno<Text style={{ color: theme.cyan }}>We</Text>Go
           </Text>
           <Text style={styles.sub}>
             Real-time ski resort navigation. Find your route, avoid queues, ski smarter.

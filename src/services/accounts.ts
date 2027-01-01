@@ -11,8 +11,8 @@ import type { Prefs, StoredAccount } from '../types';
 // rate-limiting, hashing is single-pass) but it's a genuine credential flow that
 // persists across app restarts, and swaps cleanly for a cloud backend later.
 
-const ACCOUNTS_KEY = 'skinav:accounts';
-const SESSION_KEY = 'skinav:session';
+const ACCOUNTS_KEY = 'snowego:accounts';
+const SESSION_KEY = 'snowego:session';
 
 type AccountMap = Record<string, StoredAccount>;
 

@@ -5,7 +5,7 @@ import XCTest
 // Run it with `npm run robot`. Every test makes its own throwaway account.
 class Robot: XCTestCase {
   let app = XCUIApplication(
-    bundleIdentifier: ProcessInfo.processInfo.environment["APP_ID"] ?? "com.skinav.app")
+    bundleIdentifier: ProcessInfo.processInfo.environment["APP_ID"] ?? "com.snowego.app")
   let password = "robot-" + UUID().uuidString.prefix(8)
   var email = ""
 
@@ -20,8 +20,9 @@ class Robot: XCTestCase {
   func find(_ label: String) -> XCUIElement { match("label == %@", label) }
   func starting(_ label: String) -> XCUIElement { match("label BEGINSWITH %@", label) }
   func containing(_ label: String) -> XCUIElement { match("label CONTAINS %@", label) }
-  func match(_ format: String, _ label: String) -> XCUIElement {
-    app.descendants(matching: .any).matching(NSPredicate(format: format, label)).firstMatch
+  func match(_ format: String, _ label: String) -> XCUIElement { query(format, label).firstMatch }
+  func query(_ format: String, _ label: String) -> XCUIElementQuery {
+    app.descendants(matching: .any).matching(NSPredicate(format: format, label))
   }
   func input(_ placeholder: String) -> XCUIElement {
     let p = NSPredicate(format: "placeholderValue == %@", placeholder)
@@ -36,27 +37,33 @@ class Robot: XCTestCase {
     return e
   }
   func tap(_ label: String, file: StaticString = #filePath, line: UInt = #line) {
-    press(match("label == %@", label), label, file: file, line: line)
+    press(query("label == %@", label), label, file: file, line: line)
   }
   /// Taps like a finger: only something on the page in front, never on a page behind it.
-  func press(_ e: XCUIElement, _ what: String, file: StaticString = #filePath, line: UInt = #line) {
-    see(e, what, file: file, line: line)
+  func press(_ q: XCUIElementQuery, _ what: String, file: StaticString = #filePath, line: UInt = #line) {
+    see(q.firstMatch, what, file: file, line: line)
     for _ in 0..<20 {
-      if let front = all(e).last(where: { $0.isHittable }) { return front.tap() }
+      if let front = q.allElementsBoundByIndex.last(where: { $0.isHittable }) { return front.tap() }
       closeSavePassword()
       usleep(250_000)
     }
     XCTFail("Could not be tapped: \(what)", file: file, line: line)
   }
-  /// iOS asks "Save Password?" a few seconds after signing up, on top of the app.
-  func closeSavePassword() {
-    for owner in [app, XCUIApplication(bundleIdentifier: "com.apple.springboard")] {
-      let no = owner.buttons["Not Now"].firstMatch
-      if no.exists { return no.tap() }
-    }
-  }
-  func all(_ e: XCUIElement) -> [XCUIElement] {
-    app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", e.label)).allElementsBoundByIndex
+  /// iOS asks "Save Password?" some seconds after signing up, on top of the app.
+  /// Waiting for it is the only safe way: it can swallow a tap while it appears.
+  func closeSavePassword(wait: TimeInterval = 0) {
+    let owners = [app, XCUIApplication(bundleIdentifier: "com.apple.springboard")]
+    let end = Date().addingTimeInterval(wait)
+    repeat {
+      for owner in owners {
+        let no = owner.buttons["Not Now"].firstMatch
+        guard no.exists else { continue }
+        no.tap()
+        _ = no.waitForNonExistence(timeout: 3) // it fades out
+        return
+      }
+      usleep(200_000)
+    } while Date() < end
   }
   func type(_ text: String, into placeholder: String, file: StaticString = #filePath, line: UInt = #line) {
     let e = see(input(placeholder), placeholder, file: file, line: line)
@@ -65,7 +72,7 @@ class Robot: XCTestCase {
     XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5), "Keyboard stayed open",
                   file: file, line: line)
   }
-  func tab(_ name: String) { press(starting("\(name), tab"), "\(name) tab") }
+  func tab(_ name: String) { press(query("label BEGINSWITH %@", "\(name), tab"), "\(name) tab") }
   func picture(_ name: String) {
     let a = XCTAttachment(screenshot: app.screenshot())
     a.name = name
@@ -95,6 +102,7 @@ class Robot: XCTestCase {
     see(containing("I agree to the Terms"), "terms").coordinate(withNormalizedOffset: .init(dx: 0.03, dy: 0.5)).tap()
     tap("Continue →")
     see(find("Your Profile"), "profile step")
+    closeSavePassword(wait: 12)
   }
   func openMap() {
     signUp()
@@ -103,7 +111,7 @@ class Robot: XCTestCase {
   func chooseResort() {
     tap("Continue →")
     see(find("Select Resort"), "resort list")
-    press(starting("Les 3 Vallées, "), "Les 3 Vallées")
+    press(query("label BEGINSWITH %@", "Les 3 Vallées, "), "Les 3 Vallées")
     tap("Open Resort Map →")
     see(starting("Data from OpenSkiData"), "map data credit")
   }
@@ -298,7 +306,7 @@ final class ScreenTests: Robot {
     openMap()
     tap("🆘 SOS")
     see(containing("112"), "112 button")
-    see(find("SkiNav can’t show your location yet"), "honest location message")
+    see(find("SnoWeGo can’t show your location yet"), "honest location message")
     picture("emergency")
     tap("📞 Call Emergency — 112")
     // A simulator has no phone app, so the app must say that it can't call.

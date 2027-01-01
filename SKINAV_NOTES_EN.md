@@ -1,5 +1,7 @@
 # SkiNav — Known Limitations & Future Work
 
+> **The app was renamed from SkiNav to SnoWeGo on 1 January 2027**, because another app already used the name and the app ID. Older notes below keep the old name.
+
 A running log of things that are prototyped/stubbed and will need real implementation later. Organized by category so you can tackle them in themed sprints.
 
 > This file is kept identical in content to its Turkish twin, `SKINAV_NOTES_TR.md`. Any addition to one is added to the other.

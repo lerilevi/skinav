@@ -102,7 +102,7 @@ export function MapScreen() {
           <Text style={{ fontSize: 56, marginBottom: 16 }}>🗺️</Text>
           <Text style={styles.title}>No map here yet</Text>
           <Text style={styles.desc}>
-            SkiNav only has a map for Les 3 Vallées so far. You can change your resort in Profile.
+            SnoWeGo only has a map for Les 3 Vallées so far. You can change your resort in Profile.
           </Text>
         </View>
       )}

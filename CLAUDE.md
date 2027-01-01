@@ -1,6 +1,7 @@
-# SkiNav: project rules for Claude Code
+# SnoWeGo: project rules for Claude Code
 
-SkiNav is "Google Maps for the mountain": ski navigation, not fitness tracking.
+SnoWeGo is "Google Maps for the mountain": ski navigation, not fitness tracking.
+It was called SkiNav until 1 January 2027; the repo, folder and older notes keep that name.
 This is an **existing** Expo SDK 58 + TypeScript + React Navigation v7 app. Extend it; never re-scaffold it.
 
 ## Where the truth lives

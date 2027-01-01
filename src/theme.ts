@@ -1,4 +1,4 @@
-// SkiNav design tokens — ported 1:1 from the React prototype (skinav.jsx).
+// SnoWeGo design tokens — ported 1:1 from the React prototype (skinav.jsx).
 // Dark-navy / cyan ski theme.
 
 export const theme = {
