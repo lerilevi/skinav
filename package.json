@@ -8,6 +8,8 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
+    "test:routes": "for p in 0 1 2 3 4 5 6 7; do PART=$p node --no-warnings --test src/routing/engine.test.ts & pids=\"$pids $!\"; done; r=0; for p in $pids; do wait $p || r=1; done; exit $r",
+    "robot": "e2e/robot-test.sh",
     "pull-resort": "node scripts/pull-resort.mjs"
   },
   "dependencies": {

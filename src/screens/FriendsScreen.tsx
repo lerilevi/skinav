@@ -93,6 +93,7 @@ export function FriendsScreen() {
             </Text>
           </View>
           <Toggle
+            label="Share location with friends"
             value={sharing}
             onToggle={() => setPrefs((p) => ({ ...p, shareLocation: !p.shareLocation }))}
             onColor={theme.green}

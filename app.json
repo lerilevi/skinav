@@ -4,11 +4,15 @@
     "slug": "skinav",
     "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "scheme": "skinav",
     "userInterfaceStyle": "dark",
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.skinav.app"
+      "supportsTablet": false,
+      "bundleIdentifier": "com.skinav.app",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.skinav.app",

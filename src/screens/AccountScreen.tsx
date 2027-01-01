@@ -220,6 +220,7 @@ export function AccountScreen() {
             >
               <Text style={styles.prefLabel}>{p.label}</Text>
               <Toggle
+                label={p.label}
                 value={prefs[p.key]}
                 onToggle={() => setPrefs((x) => ({ ...x, [p.key]: !x[p.key] }))}
               />

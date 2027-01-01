@@ -10,23 +10,23 @@ interface ModalShellProps {
 }
 
 // Centered card on a blurred-dark scrim. Tapping the scrim closes; tapping the
-// card does not. Mirrors the prototype's ModalShell.
+// card does not. Mirrors the prototype's ModalShell. The scrim sits behind the
+// card, never around it: VoiceOver can't reach anything inside a Pressable.
 export function ModalShell({ visible, onClose, children }: ModalShellProps) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={styles.scrim} onPress={onClose}>
-        <Pressable style={styles.card} onPress={() => {}}>
-          {children}
-        </Pressable>
-      </Pressable>
+      <View style={styles.screen}>
+        <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel="Close" />
+        <View style={styles.card}>{children}</View>
+      </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  scrim: {
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(4,10,20,0.75)' },
+  screen: {
     flex: 1,
-    backgroundColor: 'rgba(4,10,20,0.75)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 16,

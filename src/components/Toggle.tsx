@@ -4,15 +4,20 @@ import { Pressable, View } from 'react-native';
 import { theme } from '../theme';
 
 interface ToggleProps {
+  /** What the switch controls, read out by VoiceOver. */
+  label: string;
   value: boolean;
   onToggle: () => void;
   onColor?: string;
 }
 
 // The pill switch used in Account preferences and the Friends share-location row.
-export function Toggle({ value, onToggle, onColor = theme.cyan }: ToggleProps) {
+export function Toggle({ label, value, onToggle, onColor = theme.cyan }: ToggleProps) {
   return (
     <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: value }}
       onPress={onToggle}
       hitSlop={8}
       style={{
