@@ -51,7 +51,7 @@ The two `SKINAV_NOTES` files mirror each other: a change to one goes into the ot
 ```bash
 npm install
 npm run typecheck
-npm start          # dev server + QR code for Expo Go
-npm run ios        # iOS Simulator, needs Xcode
+npm start          # dev server; the map needs our own build, not Expo Go
+npm run ios        # builds and runs the iOS app, needs Xcode and CocoaPods
 npm run web
 ```
