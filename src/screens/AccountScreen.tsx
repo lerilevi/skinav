@@ -25,7 +25,6 @@ const LEVELS: { id: SkiLevel; label: string; color: string }[] = [
 const PREF_ROWS: { key: keyof Prefs; label: string }[] = [
   { key: 'metric', label: 'Metric units (km, °C)' },
   { key: 'voice', label: 'Voice turn-by-turn' },
-  { key: 'shareLocation', label: 'Share location with friends' },
   { key: 'notifications', label: 'Alert notifications' },
 ];
 
@@ -120,9 +119,6 @@ export function AccountScreen() {
           </View>
           <Text style={styles.heroName}>{username}</Text>
           <Text style={styles.heroEmail}>{email}</Text>
-          <View style={styles.passBadge}>
-            <Text style={styles.passBadgeText}>⛷ SEASON PASS · 2026</Text>
-          </View>
         </View>
 
         {/* Stats */}
@@ -251,8 +247,8 @@ export function AccountScreen() {
             <Text style={{ fontSize: 16 }}>👥</Text>
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.friendsTitle}>Manage Friends</Text>
-            <Text style={styles.friendsDesc}>See where your crew is on the mountain</Text>
+            <Text style={styles.friendsTitle}>Friends</Text>
+            <Text style={styles.friendsDesc}>Coming later</Text>
           </View>
           <Text style={styles.chevron}>›</Text>
         </Pressable>
@@ -334,16 +330,6 @@ const styles = StyleSheet.create({
   },
   heroName: { fontSize: 19, fontFamily: fonts.extrabold, color: theme.white },
   heroEmail: { fontSize: 12, color: theme.gray, marginTop: 2, fontFamily: fonts.regular },
-  passBadge: {
-    marginTop: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    backgroundColor: 'rgba(0,212,255,0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(0,212,255,0.2)',
-    borderRadius: 8,
-  },
-  passBadgeText: { fontSize: 10, fontFamily: fonts.extrabold, color: theme.cyan, letterSpacing: 1.5 },
   statsStrip: {
     backgroundColor: 'rgba(255,255,255,0.04)',
     borderWidth: 1,

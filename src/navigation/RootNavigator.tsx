@@ -8,8 +8,10 @@ import { AlertsScreen } from '../screens/AlertsScreen';
 import { EmailSignupScreen } from '../screens/EmailSignupScreen';
 import { EmergencyScreen } from '../screens/EmergencyScreen';
 import { FriendsScreen } from '../screens/FriendsScreen';
+import { NavigationScreen } from '../screens/NavigationScreen';
 import { ProfileSetupScreen } from '../screens/ProfileSetupScreen';
 import { ResortScreen } from '../screens/ResortScreen';
+import { RouteOptionsScreen } from '../screens/RouteOptionsScreen';
 import { SignInScreen } from '../screens/SignInScreen';
 import { WelcomeScreen } from '../screens/WelcomeScreen';
 import { MainTabs } from './MainTabs';
@@ -62,6 +64,13 @@ export function RootNavigator() {
         <Stack.Screen name="Main" component={MainTabs} />
 
         {/* Pushed over the tabs */}
+        <Stack.Screen name="RouteOptions" component={RouteOptionsScreen} />
+        {/* No swipe back: one wrong touch with a glove must not end a route. */}
+        <Stack.Screen
+          name="Navigation"
+          component={NavigationScreen}
+          options={{ gestureEnabled: false }}
+        />
         <Stack.Screen
           name="Alerts"
           component={AlertsScreen}

@@ -6,7 +6,7 @@ import { fonts, theme } from '../theme';
 import { AccountScreen } from '../screens/AccountScreen';
 import { ReportScreen } from '../screens/ReportScreen';
 import { MapScreen } from '../screens/MapScreen';
-import { RoutesPlaceholderScreen } from '../screens/RoutesPlaceholderScreen';
+import { RoutesScreen } from '../screens/RoutesScreen';
 import type { MainTabsParamList } from './types';
 
 const Tab = createBottomTabNavigator<MainTabsParamList>();
@@ -48,7 +48,7 @@ export function MainTabs() {
       />
       <Tab.Screen
         name="Routes"
-        component={RoutesPlaceholderScreen}
+        component={RoutesScreen}
         options={{ tabBarIcon: ({ focused }) => <TabIcon name="Routes" focused={focused} /> }}
       />
       <Tab.Screen

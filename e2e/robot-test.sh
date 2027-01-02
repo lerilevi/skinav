@@ -10,11 +10,12 @@ cd "$(dirname "$0")/.."
 export LANG=en_US.UTF-8 PATH="$(ruby -e 'puts Gem.user_dir')/bin:$PATH"
 OUT="$PWD/.cache/robot"; DEVICE="${DEVICE:-iPhone 17}" # the model to imitate
 APP_ID=$(node -p "require('./app.json').expo.ios.bundleIdentifier")
+APP=$(node -p "require('./app.json').expo.name")
 mkdir -p "$OUT"
 if [ -z "${SKIP_BUILD:-}" ]; then
   [ -d ios ] || { npx expo prebuild -p ios --no-install && (cd ios && pod install); }
   echo "Building the app..."
-  xcodebuild -workspace ios/*.xcworkspace -scheme "$(basename ios/*.xcworkspace .xcworkspace)" \
+  xcodebuild -workspace "ios/$APP.xcworkspace" -scheme "$APP" \
     -configuration Release -destination 'generic/platform=iOS Simulator' ARCHS=arm64 \
     -derivedDataPath "$OUT/app" COMPILER_INDEX_STORE_ENABLE=NO > "$OUT/build.log" 2>&1 \
     || { grep -E "error:" "$OUT/build.log"; exit 1; }
@@ -25,23 +26,25 @@ ONLY=(); for t in "$@"; do
   [ -n "$name" ] || { echo "No such test: $t"; exit 1; }
   ONLY+=("-only-testing:Robot/$name"); done
 # One simulator per group of tests, so they run at the same time.
-TO=(); [ -n "${ONLY[*]-}" ] && N=1 || N=3
+TO=(); [ -n "${ONLY[*]-}" ] && N=1 || N=4
 for i in $(seq 1 $N); do
   SIM=$(xcrun simctl list devices -j | node -p "const n='SnoWeGo robot $i';Object.values(JSON.parse(require('fs').readFileSync(0)).devices).flat().find(d=>d.name===n&&d.isAvailable)?.udid??''")
   [ -n "$SIM" ] || SIM=$(xcrun simctl create "SnoWeGo robot $i" "$DEVICE")
   xcrun simctl boot "$SIM" 2>/dev/null || true
   xcrun simctl bootstatus "$SIM" > /dev/null
   xcrun simctl uninstall "$SIM" "$APP_ID" || true
-  xcrun simctl install "$SIM" "$OUT"/app/Build/Products/Release-iphonesimulator/*.app
+  xcrun simctl install "$SIM" "$OUT/app/Build/Products/Release-iphonesimulator/$APP.app"
   TO+=("$SIM")
 done
 xcodebuild build-for-testing -project "$OUT/Robot.xcodeproj" -scheme Robot -destination "id=${TO[0]}" \
   -derivedDataPath "$OUT/tests" > "$OUT/robot-build.log" 2>&1 || { grep "error:" "$OUT/robot-build.log"; exit 1; }
 RUN=$(ls "$OUT"/tests/Build/Products/*.xctestrun)
 export TEST_RUNNER_APP_ID="$APP_ID" TEST_RUNNER_SEED="${SEED:-}"
-GROUPS_=(AccountTests MapTests ScreenTests); PIDS=()
+TEST_RUNNER_TRIP=$(node --no-warnings e2e/make-trip.mjs); export TEST_RUNNER_TRIP
+GROUPS_=(AccountTests MapTests "ScreenTests PlanningTests" NavigationTests); PIDS=()
 for i in "${!TO[@]}"; do
-  [ -n "${ONLY[*]-}" ] && PICK=("${ONLY[@]}") || PICK=("-only-testing:Robot/${GROUPS_[$i]}")
+  if [ -n "${ONLY[*]-}" ]; then PICK=("${ONLY[@]}"); else
+    PICK=(); for g in ${GROUPS_[$i]}; do PICK+=("-only-testing:Robot/$g"); done; fi
   rm -rf "$OUT/result$i.xcresult"
   xcodebuild test-without-building -xctestrun "$RUN" -destination "id=${TO[$i]}" \
     -resultBundlePath "$OUT/result$i.xcresult" "${PICK[@]}" > "$OUT/test$i.log" 2>&1 & PIDS+=($!)

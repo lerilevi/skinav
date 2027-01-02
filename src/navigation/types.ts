@@ -1,7 +1,9 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
-// Bottom-tab routes. Map & Routes are resort-DEPENDENT (deferred) and render
-// placeholders for now; Report & Profile are fully ported.
+import type { Route } from '../routing/engine';
+import type { Place } from '../routing/places';
+
+// Bottom-tab routes.
 export type MainTabsParamList = {
   Map: undefined;
   Routes: undefined;
@@ -21,6 +23,9 @@ export type RootStackParamList = {
   // 'change': reached from Account to switch resort, returns back on confirm.
   Resort: { mode?: 'onboarding' | 'change' } | undefined;
   Main: NavigatorScreenParams<MainTabsParamList> | undefined;
+  RouteOptions: { to: Place };
+  /** fromHere: the route starts at the user's own position. */
+  Navigation: { route: Route; to: Place; fromHere: boolean };
   Alerts: undefined;
   Emergency: undefined;
   Friends: undefined;

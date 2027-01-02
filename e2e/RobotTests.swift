@@ -1,3 +1,4 @@
+import CoreLocation
 import XCTest
 
 // The robot: uses the real app like a person would, in the iOS Simulator only
@@ -12,6 +13,7 @@ class Robot: XCTestCase {
   override func setUp() {
     continueAfterFailure = false
     email = "robot-\(UUID().uuidString.prefix(8).lowercased())@example.com"
+    app.resetAuthorizationStatus(for: .location)
     app.launch()
   }
 
@@ -73,6 +75,16 @@ class Robot: XCTestCase {
                   file: file, line: line)
   }
   func tab(_ name: String) { press(query("label BEGINSWITH %@", "\(name), tab"), "\(name) tab") }
+  /// Answers the phone's own question about location.
+  func answerLocation(_ button: String) {
+    let b = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons[button].firstMatch
+    see(b, "location question", wait: 10).tap()
+  }
+  func stand(at p: [Double], heading: Double = -1, speed: Double = -1, accuracy: Double = 6) {
+    XCUIDevice.shared.location = XCUILocation(location: CLLocation(
+      coordinate: .init(latitude: p[1], longitude: p[0]), altitude: 2000,
+      horizontalAccuracy: accuracy, verticalAccuracy: 10, course: heading, speed: speed, timestamp: Date()))
+  }
   func picture(_ name: String) {
     let a = XCTAttachment(screenshot: app.screenshot())
     a.name = name
@@ -272,7 +284,7 @@ final class MapTests: Robot {
     print("ROBOT seed \(seed)")
     var s = seed
     func next(_ n: Int) -> Int { s = s &* 6364136223846793005 &+ 1442695040888963407; return Int((s >> 33) % UInt64(n)) }
-    let avoid = ["112", "Help Message", "Log Out", "Delete", "OpenStreetMap"]
+    let avoid = ["112", "Help Message", "Log Out", "Delete", "OpenStreetMap", "Open Settings"]
     let size = app.windows.firstMatch.frame.size
     var log: [String] = []
     for _ in 0..<60 {
@@ -292,21 +304,23 @@ final class MapTests: Robot {
 final class ScreenTests: Robot {
   func test04_alerts() {
     openMap()
-    see(starting("🔔"), "alerts bell").tap()
+    tap("Alerts")
     see(find("Alerts & Updates"), "alerts page")
-    for name in ["Lifts", "Pistes", "Weather", "Community", "All"] { see(containing(name), name).tap() }
+    see(find("No live alerts yet"), "honest message instead of made-up alerts")
     picture("alerts")
-    tap("MARK READ")
     tap("←")
     see(starting("Data from OpenSkiData"), "map again")
-    XCTAssertEqual(see(starting("🔔"), "bell").label, "🔔", "The unread badge must be gone")
   }
 
   func test05_emergency() {
     openMap()
     tap("🆘 SOS")
     see(containing("112"), "112 button")
-    see(find("SnoWeGo can’t show your location yet"), "honest location message")
+    stand(at: [6.58012, 45.33456], accuracy: 12)
+    tap("📍 Show my location")
+    answerLocation("Allow While Using App")
+    see(find("45.33456, 6.58012"), "the real GPS position", wait: 15)
+    see(find("Accurate to 12 m · now"), "how exact the position is")
     picture("emergency")
     tap("📞 Call Emergency — 112")
     // A simulator has no phone app, so the app must say that it can't call.
@@ -329,17 +343,130 @@ final class ScreenTests: Robot {
     see(starting("Data from OpenSkiData"), "map again")
   }
 
-  func test11_friends() {
+  func test11_profileHasNothingMadeUp() {
     openMap()
     tab("Profile")
+    XCTAssertFalse(containing("SEASON PASS").exists, "The made-up season pass is back")
     let row = starting("👥")
     for _ in 0..<5 where !row.isHittable { app.swipeUp(velocity: .slow) }
     row.tap()
-    see(find("Friends"), "friends page")
+    see(find("Friends are coming later"), "honest friends page")
     picture("friends")
-    type("zzz", into: "Search friends")
-    see(find("No friends found"), "empty search result")
     tap("←")
     see(find("Account & preferences"), "profile again")
+  }
+}
+
+/// Follows a real route with a pretend GPS. The trip comes from make-trip.mjs.
+class TripRobot: Robot {
+  struct Trip: Decodable {
+    struct Step: Decodable { let says: String; let long: Bool; let points: [[Double]] }
+    let from: String, to: String
+    let steps: [Step]
+    let wrong: [[Double]]
+  }
+  var trip: Trip {
+    try! JSONDecoder().decode(Trip.self, from: Data(ProcessInfo.processInfo.environment["TRIP"]!.utf8))
+  }
+  /// About 20 m a second: fast, but a speed the app must be able to follow.
+  func ski(_ points: [[Double]], each: () -> Bool = { false }) {
+    for (i, p) in points.enumerated() {
+      let q = i + 1 < points.count ? points[i + 1] : p
+      let x = (q[0] - p[0]) * cos(p[1] * .pi / 180), y = q[1] - p[1]
+      let heading = x == 0 && y == 0 ? -1 : (atan2(x, y) * 180 / .pi + 360).truncatingRemainder(dividingBy: 360)
+      stand(at: p, heading: heading, speed: 18)
+      usleep(900_000)
+      if each() { return }
+    }
+  }
+  /// A query of its own: `input` picks the kind of box before the page is ready.
+  var searchBox: XCUIElement {
+    app.textFields.matching(NSPredicate(format: "placeholderValue == %@", "Search lifts and runs")).firstMatch
+  }
+  func choose(_ name: String) {
+    type(name, into: "Search lifts and runs")
+    press(query("label BEGINSWITH %@", "\(name), "), name)
+  }
+  func planFromHere(_ t: Trip) {
+    openMap()
+    stand(at: t.steps[0].points[0])
+    tab("Routes")
+    let asked = Date()
+    see(searchBox, "search box", wait: 30)
+    print("ROBOT routes ready after \(Date().timeIntervalSince(asked)) s")
+    choose(t.to)
+    tap("📍 Use my location")
+    answerLocation("Allow While Using App")
+    see(starting("Fastest, "), "a route", wait: 20)
+    for s in t.steps { see(find(s.says), s.says) }
+    picture("route options")
+    tap("Start Navigation ▶")
+    see(find("Step 1/\(t.steps.count)"), "first step")
+  }
+
+}
+
+final class PlanningTests: TripRobot {
+  func test13_planAndStepByHand() {
+    let t = trip
+    openMap()
+    tab("Routes")
+    see(searchBox, "search box", wait: 30)
+    type("zzzz", into: "Search lifts and runs")
+    see(find("No lift or run with that name"), "empty search result")
+    searchBox.buttons.firstMatch.tap()
+    choose(t.to)
+    tap("From your location, change")
+    see(find("Start from"), "start point list")
+    choose(t.from)
+    see(starting("Fastest, "), "a route", wait: 20)
+    tap("Start Navigation ▶")
+    see(find("Location is off. Tap Next Step as you go."), "message without GPS")
+    picture("navigation without GPS")
+    for _ in 0..<40 where find("Next Step →").exists { tap("Next Step →") }
+    tap("🏁 I’ve arrived")
+    see(containing("You have arrived"), "arrival")
+    tap("Done")
+    see(starting("Data from OpenSkiData"), "map again")
+    tab("Routes")
+    see(starting("\(t.to), "), "the place in the recent list")
+  }
+
+  func test15_plansANewRouteAfterAWrongTurn() {
+    let t = trip
+    planFromHere(t)
+    var noticed = false
+    ski(t.wrong) { noticed = starting("New route").exists; return noticed }
+    if !noticed { noticed = starting("New route").waitForExistence(timeout: 6) }
+    picture("after a wrong turn")
+    XCTAssertTrue(noticed, "The wrong turn was not noticed")
+  }
+
+  func test16_worksWhenLocationIsRefused() {
+    openMap()
+    tap("Show where I am")
+    answerLocation("Don’t Allow")
+    see(find("Location is off"), "explanation")
+    tap("Not now")
+    see(starting("Data from OpenSkiData"), "map still there")
+  }
+}
+
+final class NavigationTests: TripRobot {
+  func test14_followsTheRouteToTheEnd() {
+    let t = trip
+    planFromHere(t)
+    for (i, s) in t.steps.enumerated() {
+      let half = s.points.count / 2
+      ski(Array(s.points[..<half]))
+      if s.long {
+        see(starting(s.says), "step \(i + 1): \(s.says)", wait: 4)
+        picture("step \(i + 1)")
+      }
+      ski(Array(s.points[half...]))
+      XCTAssertFalse(starting("New route").exists, "Planned a new route on the right way, step \(i + 1)")
+    }
+    see(containing("You have arrived"), "arrival", wait: 10)
+    picture("arrived")
   }
 }

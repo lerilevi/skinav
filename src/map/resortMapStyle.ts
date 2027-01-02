@@ -20,7 +20,7 @@ const FONT_BOLD = ['Noto Sans Bold'];
 
 // Run colours as signed on the mountain. Black needs a light edge to show up
 // on the dark map; an unmapped difficulty is grey, never a guess.
-const RUN_COLOR = {
+export const RUN_COLOR = {
   novice: '#00C853',
   easy: theme.blueLight,
   intermediate: theme.red,
@@ -29,7 +29,7 @@ const RUN_COLOR = {
   extreme: '#0B0B0B',
   freeride: theme.orange,
 } as const;
-const UNKNOWN_COLOR = theme.gray;
+export const UNKNOWN_COLOR = theme.gray;
 const LIFT_COLOR = theme.yellow;
 
 const runColor = (r: RunLine | RunArea) =>

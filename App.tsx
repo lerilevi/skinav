@@ -13,6 +13,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { AppProvider, useApp } from './src/state/AppContext';
+import { LocationProvider } from './src/state/LocationContext';
 import { theme } from './src/theme';
 
 function Loading() {
@@ -48,7 +49,9 @@ export default function App() {
     <SafeAreaProvider>
       <AppProvider>
         <StatusBar style="light" />
-        <Gate />
+        <LocationProvider>
+          <Gate />
+        </LocationProvider>
       </AppProvider>
     </SafeAreaProvider>
   );

@@ -1,21 +1,52 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { LinearGradient } from 'expo-linear-gradient';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { fonts, theme } from '../theme';
+import { explainLocationOff } from '../components/locationOff';
 import type { RootStackParamList } from '../navigation/types';
+import type { Position } from '../services/location';
+import { useLocation } from '../state/LocationContext';
+import { fonts, theme } from '../theme';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
 // SCREEN 8 — Emergency. The call button opens the phone dialer via a tel: link
 // (the user still taps to dial — no auto-call); the share button opens the OS
-// share sheet. Never show or send a position here until it comes from real GPS:
-// a wrong location could send rescuers to the wrong place.
+// share sheet. Only a real GPS position is ever shown or sent here, always with
+// how exact and how old it is: a wrong one could send rescuers to the wrong place.
+
+const ROUGH = 100; // metres
+const OLD = 60_000; // milliseconds
+
+const coordinates = ({ at: [lon, lat] }: Position) => `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+const clock = (time: number) => {
+  const d = new Date(time);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
+
+function helpMessage(p: Position | null): string {
+  const call = '🆘 I need help. Please call me now.';
+  if (!p) return call;
+  const spot = coordinates(p);
+  return `${call}\nMy GPS position at ${clock(p.time)}: ${spot} (accurate to ${Math.round(p.accuracy)} m)\nhttps://maps.google.com/?q=${spot.replace(' ', '')}`;
+}
+
 export function EmergencyScreen() {
   const navigation = useNavigation<Nav>();
+  const { permission, position, problem, turnOn } = useLocation();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 5000);
+    return () => clearInterval(timer);
+  }, []);
+  const old = position != null && now - position.time > OLD;
+
+  const showLocation = async () => {
+    if ((await turnOn()) !== 'granted') explainLocationOff();
+  };
 
   // Open the dialer for a number. tel: links don't auto-dial — they just prefill
   // the dialer — but we guard for devices/simulators with no phone app.
@@ -35,7 +66,7 @@ export function EmergencyScreen() {
 
   const shareHelpMessage = async () => {
     try {
-      await Share.share({ message: '🆘 I need help. Please call me now.' });
+      await Share.share({ message: helpMessage(position) });
     } catch {
       // User dismissed the share sheet or it failed — nothing to do.
     }
@@ -59,9 +90,28 @@ export function EmergencyScreen() {
           {/* Location */}
           <View style={styles.locationCard}>
             <Text style={styles.locationLabel}>YOUR LOCATION</Text>
-            <Text style={styles.locationMain}>SnoWeGo can’t show your location yet</Text>
+            {position ? (
+              <>
+                <Text style={styles.coordinates} selectable>
+                  {coordinates(position)}
+                </Text>
+                <Text style={[styles.locationSub, old || position.accuracy > ROUGH ? styles.warn : null]}>
+                  Accurate to {Math.round(position.accuracy)} m
+                  {old ? ` · from ${clock(position.time)}, not now` : ' · now'}
+                </Text>
+              </>
+            ) : permission === 'granted' ? (
+              <Text style={styles.locationMain}>
+                {problem ? 'No GPS signal' : 'Looking for your position…'}
+              </Text>
+            ) : (
+              <Pressable onPress={showLocation} accessibilityRole="button" style={styles.showBtn}>
+                <Text style={styles.locationMain}>📍 Show my location</Text>
+              </Pressable>
+            )}
             <Text style={styles.locationSub}>
-              Tell rescuers the resort, the piste name and the number on the nearest piste marker.
+              Also tell rescuers the resort, the piste name and the number on the nearest piste
+              marker.
             </Text>
           </View>
 
@@ -117,6 +167,15 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   locationMain: { fontSize: 15, fontFamily: fonts.bold, color: theme.white },
+  coordinates: { fontSize: 24, fontFamily: fonts.black, color: theme.white },
+  warn: { color: theme.orange },
+  showBtn: {
+    minHeight: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.12)',
+  },
   locationSub: { fontSize: 13, color: theme.gray, marginTop: 4, lineHeight: 19, fontFamily: fonts.regular },
   callPrimary: {
     backgroundColor: theme.red,

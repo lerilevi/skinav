@@ -8,7 +8,7 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "test:routes": "for p in 0 1 2 3 4 5 6 7; do PART=$p node --no-warnings --test src/routing/engine.test.ts & pids=\"$pids $!\"; done; r=0; for p in $pids; do wait $p || r=1; done; exit $r",
+    "test:routes": "for p in 0 1 2 3 4 5 6 7; do PART=$p node --no-warnings --test src/routing/engine.test.ts & pids=\"$pids $!\"; done; for p in 0 1; do PARTS=2 PART=$p node --no-warnings --test src/routing/progress.test.ts & pids=\"$pids $!\"; done; node --no-warnings --test src/routing/words.test.ts & pids=\"$pids $!\"; r=0; for p in $pids; do wait $p || r=1; done; exit $r",
     "robot": "e2e/robot-test.sh",
     "pull-resort": "node scripts/pull-resort.mjs"
   },
@@ -25,7 +25,9 @@
     "expo-crypto": "~58.0.9",
     "expo-dev-client": "~58.0.23",
     "expo-font": "~58.0.12",
+    "expo-keep-awake": "~58.0.4",
     "expo-linear-gradient": "~58.0.4",
+    "expo-location": "~58.0.24",
     "expo-splash-screen": "~58.0.16",
     "expo-status-bar": "~58.0.6",
     "react": "19.3.0",

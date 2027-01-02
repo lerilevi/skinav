@@ -19,7 +19,6 @@ type AccountMap = Record<string, StoredAccount>;
 export const DEFAULT_PREFS: Prefs = {
   metric: true,
   voice: true,
-  shareLocation: false,
   notifications: true,
 };
 
@@ -69,7 +68,6 @@ export async function signUp(
     prefs: { ...DEFAULT_PREFS },
     stats: { days: 0, runs: 0, km: 0, vertM: 0 },
     resortId: null,
-    alertsRead: false,
   };
 
   accounts[account.id] = account;

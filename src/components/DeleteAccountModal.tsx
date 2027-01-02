@@ -31,7 +31,7 @@ export function DeleteAccountModal({ visible, onClose, onConfirm }: DeleteAccoun
           Delete Account?
         </Text>
         <Text style={styles.body}>
-          This will permanently delete your account, stats, saved resorts, and friends list.{'\n'}
+          This will permanently delete your account, stats and saved resort.{'\n'}
           <Text style={{ color: theme.red, fontFamily: fonts.bold }}>This cannot be undone.</Text>
         </Text>
       </View>

@@ -5,35 +5,7 @@ export type SkiType = 'skier' | 'snowboarder';
 export interface Prefs {
   metric: boolean;
   voice: boolean;
-  shareLocation: boolean;
   notifications: boolean;
-}
-
-export interface StartPoint {
-  name: string;
-  location: string;
-  altitude?: string;
-  icon?: string;
-  current?: boolean;
-}
-
-// Shape aligned with what a real alerts API would return (per planning notes).
-export type AlertCategory = 'lift' | 'piste' | 'weather' | 'community';
-export type AlertSeverity = 'urgent' | 'warning' | 'info' | 'good';
-export type AlertSource = 'official' | 'community';
-
-export interface Alert {
-  id: number;
-  category: AlertCategory;
-  severity: AlertSeverity;
-  icon: string;
-  title: string;
-  desc: string;
-  location: string;
-  time: string;
-  source: AlertSource;
-  reportCount?: number;
-  actions?: string[];
 }
 
 export interface Resort {
@@ -149,7 +121,8 @@ export interface StoredAccount {
   prefs: Prefs;
   stats: Stats;
   resortId: number | null;
-  alertsRead: boolean;
+  /** IDs of the last places someone asked the way to, newest first. */
+  recentPlaces?: string[];
 }
 
 // The subset of the account exposed to the UI as "the signed-in user".

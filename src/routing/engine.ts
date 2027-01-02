@@ -57,6 +57,21 @@ interface Edge {
   metres: number;
   /** Negative means down. */
   rise: number;
+  /** Already sitting on this lift, so there is no queue. */
+  riding?: true;
+}
+
+/** One piece of a route: an edge with its two ends. */
+interface Leg {
+  a: GeoPoint;
+  b: GeoPoint;
+  edge: Edge;
+}
+
+/** A way into the network from somewhere that is not a network point. */
+export interface Start {
+  point: number;
+  legs: Leg[];
 }
 
 export interface Network {
@@ -67,6 +82,9 @@ export interface Network {
   runPoints: number[][];
   /** Network points of each lift, one per station, in the direction of travel. */
   liftPoints: number[][];
+  grid: Grid;
+  /** Network point of a corner in a run's drawn line. */
+  runCorner: (run: number, corner: number) => number;
 }
 
 export interface Step {
@@ -272,7 +290,7 @@ export function buildNetwork(data: ResortData): Network {
   });
   for (const [from, to, metres] of links) connect(from, to, 'walk', -1, metres);
 
-  return { data, points, edges, runPoints, liftPoints };
+  return { data, points, edges, runPoints, liftPoints, grid, runCorner: (run, i) => corner[run][i] };
 }
 
 interface Stop {
@@ -310,7 +328,7 @@ function secondsFor(edge: Edge, net: Network, level: Level): number {
   const ride = lift.durationSec
     ? (lift.durationSec * edge.metres) / whole
     : edge.metres / (LIFT_SPEED[lift.type] ?? 3);
-  return ride + (LIFT_WAIT[lift.type] ?? DEFAULT_WAIT);
+  return edge.riding ? ride : ride + (LIFT_WAIT[lift.type] ?? DEFAULT_WAIT);
 }
 
 export interface RouteOptions {
@@ -320,8 +338,153 @@ export interface RouteOptions {
   closedLifts?: ReadonlySet<number>;
 }
 
-/** Fastest route between two network points, or null when there is none. */
-export function findRoute(net: Network, from: number, to: number, options: RouteOptions): Route | null {
+/** May this edge be used? */
+function allowed(edge: Edge, net: Network, options: RouteOptions, maxRank: number): boolean {
+  if (edge.kind === 'lift') return !options.closedLifts?.has(edge.index);
+  if (edge.kind === 'run')
+    return !options.closedRuns?.has(edge.index) && rankOf(net.data.runs[edge.index].difficulty) <= maxRank;
+  return true;
+}
+
+// ── Starting from a GPS position ─────────────────────────────────────────
+
+export interface Position {
+  at: readonly [number, number];
+  /** Metres: how far off the position may be. */
+  accuracy: number;
+  /** Direction of travel in degrees from north, and metres per second. */
+  heading?: number | null;
+  speed?: number | null;
+}
+
+/** Further than this from every run and lift, the app can't know the way there. */
+export const MAX_START = 300;
+const ON_RUN = 20; // metres: closer than this counts as standing on the run
+
+export function bearing(a: readonly number[], b: readonly number[]): number {
+  const x = (b[0] - a[0]) * Math.cos(((a[1] + b[1]) / 2) * RAD);
+  return (Math.atan2(x, b[1] - a[1]) / RAD + 360) % 360;
+}
+export const angleBetween = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
+
+/** Nearest spot on a line, and how far along the line that is. */
+export function nearestOn(p: GeoPoint, path: GeoPoint[]): { metres: number; segment: number; at: GeoPoint } {
+  let best = { metres: Infinity, segment: 0, at: path[0] };
+  for (let segment = 0; segment + 1 < path.length; segment++) {
+    const at = between(path[segment], path[segment + 1], project(p, path[segment], path[segment + 1]));
+    const metres = metresBetween(p, at);
+    if (metres < best.metres) best = { metres, segment, at };
+  }
+  return best;
+}
+
+/**
+ * The places where someone at this position can join the network. Empty when
+ * the nearest run or lift is more than MAX_START away.
+ */
+export function startsFrom(net: Network, position: Position): Start[] {
+  const p: GeoPoint = [position.at[0], position.at[1], 0];
+  const riding = ridingLift(net, p, position);
+  if (riding) return [riding];
+
+  const starts: Start[] = [];
+  const close = Math.min(120, Math.max(40, position.accuracy * 1.5));
+  for (const radius of [close, MAX_START]) {
+    for (const hit of net.grid.near(p, radius)) {
+      const run = net.data.runs[hit.run] as RunLine;
+      // The phone's height is too rough to use: take the height of the run.
+      const here: GeoPoint = [p[0], p[1], hit.at[2]];
+      const walk: Leg[] = hit.metres > ON_RUN ? [legOf(here, hit.at, 'walk', -1)] : [];
+      const order = net.runPoints[hit.run];
+      const first = order.indexOf(net.runCorner(hit.run, hit.segment));
+      // The next network point down the run, and up it where that's allowed.
+      let next = first;
+      const gone = metresBetween(run.path[hit.segment], hit.at);
+      while (next < order.length - 1 && metresBetween(run.path[hit.segment], net.points[order[next]]) < gone - 0.5) next++;
+      const join = (id: number) =>
+        starts.push({ point: id, legs: [...walk, legOf(hit.at, net.points[id], 'run', hit.run)] });
+      join(order[next]);
+      if (run.twoWay && next > 0) join(order[next - 1]);
+    }
+    net.data.lifts.forEach((lift, l) => {
+      stationsOf(lift).forEach((station, i) => {
+        if (!station.board) return;
+        const metres = metresBetween(p, station.at);
+        if (metres > radius) return;
+        const here: GeoPoint = [p[0], p[1], station.at[2]];
+        starts.push({ point: net.liftPoints[l][i], legs: [legOf(here, station.at, 'walk', -1)] });
+      });
+    });
+    if (starts.length > 0) break;
+  }
+  return starts;
+}
+
+const legOf = (a: GeoPoint, b: GeoPoint, kind: Edge['kind'], index: number): Leg => ({
+  a,
+  b,
+  edge: { to: -1, kind, index, metres: metresBetween(a, b), rise: b[2] - a[2] },
+});
+
+/** Someone moving along a lift line is on the lift, not on the run below it. */
+function ridingLift(net: Network, p: GeoPoint, { heading, speed }: Position): Start | null {
+  if (heading == null || heading < 0 || speed == null || speed < 1.2) return null;
+  let best: { metres: number; start: Start } | null = null;
+  net.data.lifts.forEach((lift, l) => {
+    const hit = nearestOn(p, lift.path);
+    if (hit.metres > 30 || hit.metres >= (best?.metres ?? Infinity)) return;
+    const off = angleBetween(heading, bearing(lift.path[hit.segment], lift.path[hit.segment + 1]));
+    const up = off < 25;
+    if (!up && !(lift.twoWay && off > 155)) return;
+    const stops = stationsOf(lift).map((s, i) => ({ ...s, id: net.liftPoints[l][i] }));
+    const end = up ? lift.path[lift.path.length - 1] : lift.path[0];
+    const left = metresBetween(hit.at, end);
+    if (left < 20) return;
+    const exits = stops.filter((s) => s.alight && metresBetween(s.at, end) < left - 20);
+    if (!up) exits.reverse();
+    const exit = exits[0];
+    if (!exit) return;
+    const leg = legOf([p[0], p[1], hit.at[2]], exit.at, 'lift', l);
+    leg.edge.riding = true;
+    best = { metres: hit.metres, start: { point: exit.id, legs: [leg] } };
+  });
+  return (best as { start: Start } | null)?.start ?? null;
+}
+
+/** Network point nearest to a spot someone picked on the map. */
+export function nearestPoint(net: Network, at: readonly [number, number], radius = 200): number | null {
+  const p: GeoPoint = [at[0], at[1], 0];
+  let best = radius;
+  let found: number | null = null;
+  const look = (id: number) => {
+    const metres = metresBetween(p, net.points[id]);
+    if (metres < best) {
+      best = metres;
+      found = id;
+    }
+  };
+  net.runPoints.forEach((ids, r) => {
+    const d = net.data.runs[r].difficulty;
+    if (!d || rankOf(d) <= RANK.expert) ids.forEach(look);
+  });
+  net.liftPoints.forEach((ids) => ids.forEach(look));
+  return found;
+}
+
+/**
+ * The gentlest route at this level: no run harder than it has to be. Null when
+ * there is none, for example when every way is above the level.
+ */
+export function findEasiest(net: Network, from: number | Start[], to: number, options: RouteOptions): Route | null {
+  for (let rank = 0; rank <= MAX_RANK[options.level]; rank++) {
+    const route = search(net, from, to, options, rank);
+    if (route) return route;
+  }
+  return null;
+}
+
+/** Fastest route to a network point, or null when there is none. */
+export function findRoute(net: Network, from: number | Start[], to: number, options: RouteOptions): Route | null {
   const limit = MAX_RANK[options.level];
   const own = search(net, from, to, options, limit);
   if (own) return own;
@@ -337,18 +500,26 @@ export function findRoute(net: Network, from: number, to: number, options: Route
   return null;
 }
 
-function search(net: Network, from: number, to: number, options: RouteOptions, maxRank: number): Route | null {
+function search(net: Network, from: number | Start[], to: number, options: RouteOptions, maxRank: number): Route | null {
   // Every point has two states: 2n, and 2n + 1 for "just came here on foot".
   // From the second one no further walk is allowed, so that two short links
   // can't add up to a long hike.
   const n = net.points.length * 2;
   const best = new Float64Array(n).fill(Infinity);
   const via: (readonly [number, Edge] | undefined)[] = new Array(n);
-  from *= 2;
+  const begin = new Map<number, Leg[]>(); // the legs that lead to each start
   let end = -1;
   const heap = new Heap();
-  best[from] = 0;
-  heap.push(0, from);
+  for (const s of typeof from === 'number' ? [{ point: from, legs: [] }] : from) {
+    if (!s.legs.every((leg) => allowed(leg.edge, net, options, maxRank))) continue;
+    const cost = s.legs.reduce((sum, leg) => sum + secondsFor(leg.edge, net, options.level), 0);
+    const last = s.legs[s.legs.length - 1];
+    const state = s.point * 2 + (last?.edge.kind === 'walk' && last.edge.metres >= 1 ? 1 : 0);
+    if (cost >= best[state]) continue;
+    best[state] = cost;
+    begin.set(state, s.legs);
+    heap.push(cost, state);
+  }
   while (heap.size > 0) {
     const [cost, at] = heap.pop();
     if (cost > best[at]) continue;
@@ -359,36 +530,32 @@ function search(net: Network, from: number, to: number, options: RouteOptions, m
     for (const edge of net.edges[at >> 1]) {
       const onFoot = edge.kind === 'walk' && edge.metres >= 1;
       if (onFoot && at & 1) continue;
-      if (edge.kind === 'lift' && options.closedLifts?.has(edge.index)) continue;
-      if (edge.kind === 'run') {
-        if (options.closedRuns?.has(edge.index)) continue;
-        if (rankOf(net.data.runs[edge.index].difficulty) > maxRank) continue;
-      }
+      if (!allowed(edge, net, options, maxRank)) continue;
       const next = cost + secondsFor(edge, net, options.level);
       const state = edge.to * 2 + (onFoot || (edge.kind === 'walk' && at & 1) ? 1 : 0);
       if (next < best[state]) {
         best[state] = next;
         via[state] = [at, edge];
+        begin.delete(state);
         heap.push(next, state);
       }
     }
   }
   if (end < 0) return null;
-  const legs: (readonly [number, Edge])[] = [];
-  for (let at = end; at !== from; ) {
-    const leg = via[at]!;
-    legs.push([leg[0] >> 1, leg[1]]);
-    at = leg[0];
+  const legs: Leg[] = [];
+  let at = end;
+  while (!begin.has(at)) {
+    const [before, edge] = via[at]!;
+    legs.push({ a: net.points[before >> 1], b: net.points[edge.to], edge });
+    at = before;
   }
-  return describe(net, legs.reverse(), options.level);
+  return describe(net, [...begin.get(at)!, ...legs.reverse()], options.level);
 }
 
 /** Joins the small pieces into the steps a skier would recognise. */
-function describe(net: Network, legs: (readonly [number, Edge])[], level: Level): Route {
+function describe(net: Network, legs: Leg[], level: Level): Route {
   const steps: Step[] = [];
-  for (const [from, edge] of legs) {
-    const a = net.points[from];
-    const b = net.points[edge.to];
+  for (const { a, b, edge } of legs) {
     const seconds = secondsFor(edge, net, level);
     const run = edge.kind === 'run' ? net.data.runs[edge.index] : undefined;
     const lift = edge.kind === 'lift' ? net.data.lifts[edge.index] : undefined;

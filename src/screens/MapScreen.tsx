@@ -1,75 +1,84 @@
-import { Camera, Map } from '@maplibre/maplibre-react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import React, { useMemo } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { EmptyState } from '../components/EmptyState';
+import { explainLocationOff } from '../components/locationOff';
+import { ResortMap } from '../components/ResortMap';
 import { Screen } from '../components/Screen';
-import { BACKGROUND_ATTRIBUTION, resortBounds, resortMapStyle } from '../map/resortMapStyle';
-import { getResortData } from '../services/resortData';
-import { useApp } from '../state/AppContext';
-import { fonts, theme } from '../theme';
-import { unreadCount } from '../data/alerts';
+import { resortBounds } from '../map/resortMapStyle';
 import type { RootStackParamList } from '../navigation/types';
+import { getResortData } from '../services/resortData';
+import type { Position } from '../services/location';
+import { useApp } from '../state/AppContext';
+import { useLocation } from '../state/LocationContext';
+import { fonts, theme } from '../theme';
 import type { ResortSlug } from '../types';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
-// How far past the resort's edge the map can be moved, in degrees.
-const PAN_MARGIN = 0.05;
+const ROUGH = 100; // metres: worse than this is worth a warning
 
-function ResortMap({ slug }: { slug: ResortSlug }) {
-  const { style, bounds, maxBounds, attribution } = useMemo(() => {
-    const data = getResortData(slug);
-    const [w, s, e, n] = resortBounds(data);
-    return {
-      style: resortMapStyle(data),
-      bounds: [w, s, e, n] as [number, number, number, number],
-      maxBounds: [w - PAN_MARGIN, s - PAN_MARGIN, e + PAN_MARGIN, n + PAN_MARGIN] as [
-        number,
-        number,
-        number,
-        number,
-      ],
-      attribution: data.attribution,
-    };
-  }, [slug]);
+function isOutside(slug: ResortSlug, { at: [lon, lat] }: Position) {
+  const [w, s, e, n] = resortBounds(getResortData(slug));
+  return lon < w - 0.02 || lon > e + 0.02 || lat < s - 0.02 || lat > n + 0.02;
+}
+
+/** The map with a button that shows where you are. */
+function LiveMap({ slug, name }: { slug: ResortSlug; name: string }) {
+  const { permission, position, problem, turnOn } = useLocation();
+  const [follow, setFollow] = useState(false);
+  const [followKey, setFollowKey] = useState(0);
+
+  const showMe = async () => {
+    if ((await turnOn()) !== 'granted') {
+      explainLocationOff();
+      return;
+    }
+    setFollow(true);
+    setFollowKey((k) => k + 1);
+  };
+
+  const outside = position ? isOutside(slug, position) : false;
+  let note: string | null = null;
+  if (permission === 'granted') {
+    if (!position) note = problem ? 'No GPS signal' : 'Looking for your position…';
+    else if (outside) note = `You are outside ${name}`;
+    else if (position.accuracy > ROUGH)
+      note = `Position is only accurate to ${Math.round(position.accuracy)} m`;
+  }
 
   return (
     <View style={{ flex: 1 }}>
-      <Map
-        key={slug}
-        mapStyle={style}
-        logo={false}
-        attribution={false}
-        compassPosition={{ top: 12, right: 12 }}
-      >
-        <Camera
-          initialViewState={{ bounds, padding: { top: 24, right: 24, bottom: 40, left: 24 } }}
-          minZoom={9}
-          maxZoom={18}
-          maxBounds={maxBounds}
-        />
-      </Map>
-      {/* Required by the map data licences: keep this visible. */}
+      <ResortMap
+        slug={slug}
+        position={position}
+        follow={follow && !outside}
+        followKey={followKey}
+        onMovedByHand={() => setFollow(false)}
+      />
+      {note ? (
+        <View style={styles.note} pointerEvents="none">
+          <Text style={styles.noteText}>{note}</Text>
+        </View>
+      ) : null}
       <Pressable
-        style={styles.credit}
-        onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright')}
+        onPress={showMe}
+        accessibilityRole="button"
+        accessibilityLabel="Show where I am"
+        style={[styles.meBtn, follow && position && !outside ? styles.meBtnOn : null]}
       >
-        <Text style={styles.creditText}>
-          {attribution} · {BACKGROUND_ATTRIBUTION}
-        </Text>
+        <Text style={{ fontSize: 22 }}>📍</Text>
       </Pressable>
     </View>
   );
 }
 
-// SCREEN 4 — Map. Real runs and lifts for resorts that have map data. GPS and
-// routing come next.
+// SCREEN 4 — Map. Real runs, lifts and GPS for resorts that have map data.
 export function MapScreen() {
   const navigation = useNavigation<Nav>();
-  const { alertsRead, resort } = useApp();
-  const count = unreadCount(alertsRead);
+  const { resort } = useApp();
 
   return (
     <Screen edges={['top']}>
@@ -81,13 +90,12 @@ export function MapScreen() {
           ) : null}
         </View>
         <View style={styles.topActions}>
-          <Pressable onPress={() => navigation.navigate('Alerts')} style={styles.bellBtn}>
+          <Pressable
+            onPress={() => navigation.navigate('Alerts')}
+            accessibilityLabel="Alerts"
+            style={styles.bellBtn}
+          >
             <Text style={{ fontSize: 15 }}>🔔</Text>
-            {count > 0 ? (
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>{count}</Text>
-              </View>
-            ) : null}
           </Pressable>
           <Pressable onPress={() => navigation.navigate('Emergency')} style={styles.sosBtn}>
             <Text style={styles.sosText}>🆘 SOS</Text>
@@ -96,15 +104,11 @@ export function MapScreen() {
       </View>
 
       {resort?.slug ? (
-        <ResortMap slug={resort.slug} />
+        <LiveMap slug={resort.slug} name={resort.name} />
       ) : (
-        <View style={styles.body}>
-          <Text style={{ fontSize: 56, marginBottom: 16 }}>🗺️</Text>
-          <Text style={styles.title}>No map here yet</Text>
-          <Text style={styles.desc}>
-            SnoWeGo only has a map for Les 3 Vallées so far. You can change your resort in Profile.
-          </Text>
-        </View>
+        <EmptyState icon="🗺️" title="No map here yet">
+          SnoWeGo only has a map for Les 3 Vallées so far. You can change your resort in Profile.
+        </EmptyState>
       )}
     </Screen>
   );
@@ -131,20 +135,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badge: {
-    position: 'absolute',
-    top: -4,
-    right: -4,
-    backgroundColor: theme.red,
-    borderRadius: 8,
-    minWidth: 16,
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    borderWidth: 1.5,
-    borderColor: theme.navyMid,
-    alignItems: 'center',
-  },
-  badgeText: { color: 'white', fontSize: 9, fontFamily: fonts.black },
   sosBtn: {
     backgroundColor: theme.red,
     borderRadius: 12,
@@ -152,28 +142,28 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   sosText: { color: 'white', fontSize: 12, fontFamily: fonts.black, letterSpacing: 0.5 },
-  body: {
-    flex: 1,
+  note: {
+    position: 'absolute',
+    top: 12,
+    alignSelf: 'center',
+    backgroundColor: 'rgba(7,21,37,0.88)',
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  noteText: { fontSize: 12, color: theme.white, fontFamily: fonts.semibold },
+  meBtn: {
+    position: 'absolute',
+    right: 14,
+    bottom: 40,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: theme.navyLight,
+    borderWidth: 2,
+    borderColor: 'rgba(59,158,255,0.35)',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 32,
   },
-  title: { fontSize: 22, fontFamily: fonts.extrabold, color: theme.white, marginBottom: 8 },
-  desc: {
-    fontSize: 14,
-    color: theme.gray,
-    textAlign: 'center',
-    lineHeight: 21,
-    fontFamily: fonts.regular,
-  },
-  credit: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(7,21,37,0.75)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-  },
-  creditText: { fontSize: 9, color: theme.ice, textAlign: 'center', fontFamily: fonts.regular },
+  meBtnOn: { borderColor: theme.cyan },
 });

@@ -25,7 +25,6 @@ import type {
   Prefs,
   Resort,
   SkiType,
-  StartPoint,
   Stats,
   StoredAccount,
 } from '../types';
@@ -36,17 +35,12 @@ import type {
 //  • auth: real signup/login/logout with salted-hash passwords
 //  • profile: skiType, skiLevel, username, email, prefs, resort, stats
 // A change to any persisted field is written back to the account (debounced), so
-// the app reopens exactly where the user left off. `startPoint` stays in-memory
-// only (it's a live-navigation concept). Swaps cleanly for a cloud backend later.
+// the app reopens exactly where the user left off. Swaps cleanly for a cloud
+// backend later.
 
 const DEFAULT_STATS: Stats = { days: 0, runs: 0, km: 0, vertM: 0 };
 
-const DEFAULT_START_POINT: StartPoint = {
-  name: 'Your current location',
-  location: 'Blue 7 · Marker 9',
-  altitude: '2,450 m',
-  current: true,
-};
+const MAX_RECENT = 8;
 
 interface AppState {
   // Auth
@@ -74,10 +68,9 @@ interface AppState {
   prefs: Prefs;
   setPrefs: React.Dispatch<React.SetStateAction<Prefs>>;
   stats: Stats;
-  startPoint: StartPoint;
-  setStartPoint: React.Dispatch<React.SetStateAction<StartPoint>>;
-  alertsRead: boolean;
-  setAlertsRead: (v: boolean) => void;
+  /** IDs of the last destinations, newest first. */
+  recentPlaces: string[];
+  addRecentPlace: (id: string) => void;
   resort: Resort | null;
   setResort: (r: Resort | null) => void;
 }
@@ -94,8 +87,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [email, setEmail] = useState('');
   const [prefs, setPrefs] = useState<Prefs>({ ...DEFAULT_PREFS });
   const [stats, setStats] = useState<Stats>({ ...DEFAULT_STATS });
-  const [startPoint, setStartPoint] = useState<StartPoint>({ ...DEFAULT_START_POINT });
-  const [alertsRead, setAlertsRead] = useState(false);
+  const [recentPlaces, setRecentPlaces] = useState<string[]>([]);
   const [resort, setResort] = useState<Resort | null>(null);
 
   // The authoritative stored account (auth fields we don't surface as state).
@@ -111,7 +103,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setEmail(a.email);
     setPrefs({ ...a.prefs });
     setStats({ ...a.stats });
-    setAlertsRead(a.alertsRead);
+    setRecentPlaces(a.recentPlaces ?? []);
     setResort(a.resortId != null ? (RESORTS.find((r) => r.id === a.resortId) ?? null) : null);
   };
 
@@ -124,8 +116,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setEmail('');
     setPrefs({ ...DEFAULT_PREFS });
     setStats({ ...DEFAULT_STATS });
-    setStartPoint({ ...DEFAULT_START_POINT });
-    setAlertsRead(false);
+    setRecentPlaces([]);
     setResort(null);
   };
 
@@ -151,14 +142,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         skiLevel,
         prefs,
         stats,
-        alertsRead,
+        recentPlaces,
         resortId: resort?.id ?? null,
       };
       accountRef.current = merged;
       void updateAccount(merged);
     }, 350);
     return () => clearTimeout(handle);
-  }, [ready, currentUser, username, email, skiType, skiLevel, prefs, stats, alertsRead, resort]);
+  }, [ready, currentUser, username, email, skiType, skiLevel, prefs, stats, recentPlaces, resort]);
+
+  const addRecentPlace = (id: string) =>
+    setRecentPlaces((old) => [id, ...old.filter((x) => x !== id)].slice(0, MAX_RECENT));
 
   const signUp = async (name: string, emailArg: string, password: string) => {
     const a = await authSignUp(name, emailArg, password);
@@ -211,10 +205,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       prefs,
       setPrefs,
       stats,
-      startPoint,
-      setStartPoint,
-      alertsRead,
-      setAlertsRead,
+      recentPlaces,
+      addRecentPlace,
       resort,
       setResort,
     }),
@@ -227,8 +219,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       email,
       prefs,
       stats,
-      startPoint,
-      alertsRead,
+      recentPlaces,
       resort,
     ],
   );
