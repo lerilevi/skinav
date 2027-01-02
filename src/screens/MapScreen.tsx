@@ -7,10 +7,9 @@ import { EmptyState } from '../components/EmptyState';
 import { explainLocationOff } from '../components/locationOff';
 import { ResortMap } from '../components/ResortMap';
 import { Screen } from '../components/Screen';
-import { resortBounds } from '../map/resortMapStyle';
+import { isOutside } from '../map/resortMapStyle';
 import type { RootStackParamList } from '../navigation/types';
 import { getResortData } from '../services/resortData';
-import type { Position } from '../services/location';
 import { useApp } from '../state/AppContext';
 import { useLocation } from '../state/LocationContext';
 import { fonts, theme } from '../theme';
@@ -19,11 +18,6 @@ import type { ResortSlug } from '../types';
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
 const ROUGH = 100; // metres: worse than this is worth a warning
-
-function isOutside(slug: ResortSlug, { at: [lon, lat] }: Position) {
-  const [w, s, e, n] = resortBounds(getResortData(slug));
-  return lon < w - 0.02 || lon > e + 0.02 || lat < s - 0.02 || lat > n + 0.02;
-}
 
 /** The map with a button that shows where you are. */
 function LiveMap({ slug, name }: { slug: ResortSlug; name: string }) {
@@ -40,7 +34,7 @@ function LiveMap({ slug, name }: { slug: ResortSlug; name: string }) {
     setFollowKey((k) => k + 1);
   };
 
-  const outside = position ? isOutside(slug, position) : false;
+  const outside = position ? isOutside(getResortData(slug), position.at) : false;
   let note: string | null = null;
   if (permission === 'granted') {
     if (!position) note = problem ? 'No GPS signal' : 'Looking for your position…';

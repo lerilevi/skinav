@@ -65,7 +65,8 @@ export function WelcomeScreen() {
             Sno<Text style={{ color: theme.cyan }}>We</Text>Go
           </Text>
           <Text style={styles.sub}>
-            Real-time ski resort navigation. Find your route, avoid queues, ski smarter.
+            {/* "avoid queues" comes back when queue reports work. */}
+            Ski resort navigation. Find your route and ski smarter.
           </Text>
 
           {/* Apple */}

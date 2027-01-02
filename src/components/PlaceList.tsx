@@ -62,8 +62,8 @@ export function PlaceList({
 
   return (
     <View style={{ flex: 1 }}>
+      {/* No `value`: the list redraws on every letter and must never change what is being typed. */}
       <TextInput
-        value={text}
         onChangeText={setText}
         placeholder="Search lifts and runs"
         placeholderTextColor={theme.gray}

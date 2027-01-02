@@ -45,7 +45,9 @@ interface ResortMapProps {
   position?: Position | null;
   /** Drawn on top of the runs. `done` is the part already behind the user. */
   route?: { path: GeoPoint[]; done: GeoPoint[] };
-  /** Keeps the map on this spot. Changing `followKey` starts it again. */
+  /** Where to keep the map when there is no position, such as the current step. */
+  focus?: GeoPoint;
+  /** Keeps the map on the position. Changing `followKey` starts it again. */
   follow?: boolean;
   followKey?: number;
   onMovedByHand?: () => void;
@@ -55,6 +57,7 @@ interface ResortMapProps {
 export function ResortMap({
   slug,
   position,
+  focus,
   route,
   follow = false,
   followKey = 0,
@@ -74,7 +77,7 @@ export function ResortMap({
     };
   }, [slug]);
 
-  const [lon, lat] = position?.at ?? [];
+  const [lon, lat] = position?.at ?? focus ?? [];
   const started = useRef(-1);
   useEffect(() => {
     if (!follow || !loaded || lon === undefined || lat === undefined) return;

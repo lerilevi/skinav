@@ -171,18 +171,18 @@ final class AccountTests: Robot {
     openMap()
     tab("Profile")
     see(containing("Snowboarder"), "Snowboarder").tap()
-    for _ in 0..<5 where !app.switches["Voice turn-by-turn"].isHittable { app.swipeUp(velocity: .slow) }
-    let voice = app.switches["Voice turn-by-turn"]
-    let before = voice.value as? String
-    voice.tap()
-    XCTAssertNotEqual(voice.value as? String, before, "The switch did not move")
-    let changed = voice.value as? String
+    for _ in 0..<5 where !app.switches["Metric units (km, °C)"].isHittable { app.swipeUp(velocity: .slow) }
+    let metric = app.switches["Metric units (km, °C)"]
+    let before = metric.value as? String
+    metric.tap()
+    XCTAssertNotEqual(metric.value as? String, before, "The switch did not move")
+    let changed = metric.value as? String
     sleep(1)
     app.terminate()
     app.launch()
     tab("Profile")
-    for _ in 0..<5 where !app.switches["Voice turn-by-turn"].isHittable { app.swipeUp(velocity: .slow) }
-    XCTAssertEqual(app.switches["Voice turn-by-turn"].value as? String, changed, "The setting was lost")
+    for _ in 0..<5 where !app.switches["Metric units (km, °C)"].isHittable { app.swipeUp(velocity: .slow) }
+    XCTAssertEqual(app.switches["Metric units (km, °C)"].value as? String, changed, "The setting was lost")
   }
 
   func test09_passwordSignOutAndSignIn() {
@@ -347,6 +347,9 @@ final class ScreenTests: Robot {
     openMap()
     tab("Profile")
     XCTAssertFalse(containing("SEASON PASS").exists, "The made-up season pass is back")
+    for name in ["Voice turn-by-turn", "Alert notifications"] {
+      XCTAssertFalse(app.switches[name].exists, "\(name) is shown but does not work yet")
+    }
     let row = starting("👥")
     for _ in 0..<5 where !row.isHittable { app.swipeUp(velocity: .slow) }
     row.tap()
@@ -440,6 +443,30 @@ final class PlanningTests: TripRobot {
     if !noticed { noticed = starting("New route").waitForExistence(timeout: 6) }
     picture("after a wrong turn")
     XCTAssertTrue(noticed, "The wrong turn was not noticed")
+  }
+
+  /// Like someone at home, or Apple's reviewer: GPS works, but far away.
+  func test17_showsARouteFromFarAway() {
+    let t = trip
+    openMap()
+    stand(at: [-0.1276, 51.5072], accuracy: 10)
+    tap("Show where I am")
+    answerLocation("Allow While Using App")
+    see(find("You are outside Les 3 Vallées"), "message on the map", wait: 15)
+    tab("Routes")
+    see(searchBox, "search box", wait: 30)
+    choose(t.to)
+    see(find("You’re too far away"), "message instead of a route", wait: 15)
+    tap("From your location, change")
+    choose(t.from)
+    see(starting("Fastest, "), "a route", wait: 20)
+    tap("Start Navigation ▶")
+    see(starting("You are outside Les 3 Vallées. Tap Next Step"), "how to look through the route")
+    sleep(3)
+    picture("navigation far away")
+    for _ in 0..<40 where find("Next Step →").exists { tap("Next Step →") }
+    tap("🏁 I’ve arrived")
+    see(containing("You have arrived"), "arrival")
   }
 
   func test16_worksWhenLocationIsRefused() {

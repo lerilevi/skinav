@@ -7,10 +7,12 @@ import { GradientButton } from '../components/GradientButton';
 import { ResortMap } from '../components/ResortMap';
 import { RunDot } from '../components/RunDot';
 import { Screen } from '../components/Screen';
+import { isOutside } from '../map/resortMapStyle';
 import type { RootStackParamList } from '../navigation/types';
 import { findRoute, startsFrom, type Route } from '../routing/engine';
 import { advance, progressAt, trackOf, type Progress, type Track } from '../routing/progress';
 import { details, distance, duration, instruction } from '../routing/words';
+import { getResortData } from '../services/resortData';
 import { useApp } from '../state/AppContext';
 import { useLocation } from '../state/LocationContext';
 import { useRouting } from '../state/useRouting';
@@ -39,7 +41,13 @@ export function NavigationScreen({ navigation, route: { params } }: Props) {
   useKeepAwake();
   const { resort, skiLevel, prefs } = useApp();
   const routing = useRouting(resort?.slug);
-  const { permission, position } = useLocation();
+  const location = useLocation();
+  // At home you can still look through a route: then GPS has nothing to say.
+  const outside =
+    location.position != null &&
+    resort?.slug != null &&
+    isOutside(getResortData(resort.slug), location.position.at);
+  const position = outside ? null : location.position;
 
   const [trip, setTrip] = useState<Trip>(() => begin(params.route, fromHere, Date.now()));
   const [rerouted, setRerouted] = useState(false);
@@ -88,7 +96,7 @@ export function NavigationScreen({ navigation, route: { params } }: Props) {
   const step = steps[progress.step];
   const arrived = progress.state === 'arrived';
   const last = progress.step === steps.length - 1;
-  const live = permission === 'granted' && position != null && now - position.time < STALE;
+  const live = location.permission === 'granted' && position != null && now - position.time < STALE;
 
   const drawn = useMemo(() => splitAt(track, progress.along), [track, progress.along]);
 
@@ -107,9 +115,11 @@ export function NavigationScreen({ navigation, route: { params } }: Props) {
   else if (lost) note = 'You left the route and SnoWeGo found no new one from here';
   else if (!live)
     note =
-      permission === 'granted'
-        ? 'No GPS right now. Tap Next Step as you go.'
-        : 'Location is off. Tap Next Step as you go.';
+      outside
+        ? `You are outside ${resort?.name}. Tap Next Step to look through the route.`
+        : location.permission === 'granted'
+          ? 'No GPS right now. Tap Next Step as you go.'
+          : 'Location is off. Tap Next Step as you go.';
   else if (rerouted) {
     note = track.route.harderThanLevel
       ? 'New route from here. It has a run above your level!'
@@ -151,8 +161,9 @@ export function NavigationScreen({ navigation, route: { params } }: Props) {
           <ResortMap
             slug={resort.slug}
             position={position}
+            focus={drawn.path[0]}
             route={drawn}
-            follow={follow && live}
+            follow={follow}
             followKey={followKey}
             onMovedByHand={() => setFollow(false)}
           />

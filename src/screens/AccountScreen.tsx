@@ -24,8 +24,9 @@ const LEVELS: { id: SkiLevel; label: string; color: string }[] = [
 
 const PREF_ROWS: { key: keyof Prefs; label: string }[] = [
   { key: 'metric', label: 'Metric units (km, °C)' },
-  { key: 'voice', label: 'Voice turn-by-turn' },
-  { key: 'notifications', label: 'Alert notifications' },
+  // Back as soon as they really work:
+  // { key: 'voice', label: 'Voice turn-by-turn' },
+  // { key: 'notifications', label: 'Alert notifications' },
 ];
 
 // Compact a large number for the stats strip (e.g. 18200 → "18.2k").

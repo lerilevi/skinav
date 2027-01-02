@@ -92,6 +92,12 @@ export function resortBounds(data: ResortData): Bounds {
   return b;
 }
 
+/** Is this spot clearly not in the resort? */
+export function isOutside(data: ResortData, [lon, lat]: readonly [number, number]): boolean {
+  const [w, s, e, n] = resortBounds(data);
+  return lon < w - 0.02 || lon > e + 0.02 || lat < s - 0.02 || lat > n + 0.02;
+}
+
 // Line width in points that grows as you zoom in.
 const width = (far: number, near: number) =>
   ['interpolate', ['exponential', 1.5], ['zoom'], 10, far, 16, near] as unknown as number;
